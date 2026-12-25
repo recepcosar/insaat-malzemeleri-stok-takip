@@ -21,8 +21,8 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
 
         return isBirimi.Repository<Urun>().Sorgu(u => u.Kategori)
             .Where(u => u.Aktif || pasiflerDahil)
-            .OrderBy(u => u.Ad)
             .AsEnumerable()
+            .OrderBy(u => u.Ad) // bellekte sıralanır: SQLite Türkçe alfabeyi bilmez (İ, Ç sona kalırdı)
             .Select(u => OzetOlustur(u, stoklar.GetValueOrDefault(u.Id), maliyetGorur))
             .ToList();
     }
@@ -81,7 +81,8 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
     public List<Kategori> Kategoriler(bool pasiflerDahil = false)
     {
         using var isBirimi = Fabrika.Oku();
-        return isBirimi.Repository<Kategori>().Sorgu().Where(k => k.Aktif || pasiflerDahil).OrderBy(k => k.Ad).ToList();
+        return isBirimi.Repository<Kategori>().Sorgu().Where(k => k.Aktif || pasiflerDahil)
+            .AsEnumerable().OrderBy(k => k.Ad).ToList();
     }
 
     public void KategoriEkle(string ad)

@@ -8,6 +8,10 @@ namespace YapiStok.Business.Servisler;
 
 public class SatisServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServis(fabrika, oturum)
 {
+    /// <summary>Sepetteki satırın tutarını, satışta kullanılan aynı sınıfla hesaplar; ekran ayrı hesap yapmaz.</summary>
+    public SatisSatiri FiyatHesapla(Urun urun, decimal miktar, string birim)
+        => new Satis("ÖNİZLEME", OdemeTuru.Nakit, KullaniciAdi).SatirEkle(urun, miktar, birim);
+
     /// <summary>
     /// Satışı tamamlar. Fiş, stok çıkışları ve veresiye borcu TEK transaction içinde yazılır:
     /// ortada bir hata çıkarsa hiçbiri kaydedilmez.

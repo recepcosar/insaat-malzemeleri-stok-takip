@@ -19,8 +19,8 @@ public class MusteriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelSe
 
         return isBirimi.Repository<Musteri>().Sorgu()
             .Where(m => m.Aktif || pasiflerDahil)
-            .OrderBy(m => m.Ad)
             .AsEnumerable()
+            .OrderBy(m => m.Ad)
             .Select(m => new MusteriOzeti(m.Id, m.Ad, m.Telefon, m.VeresiyeIzni, m.RiskLimiti,
                                           bakiyeler.GetValueOrDefault(m.Id), m.Aktif, TurkceMetin.Sadelestir(m.Ad)))
             .ToList();

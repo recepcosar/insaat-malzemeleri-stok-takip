@@ -9,6 +9,7 @@ public class OzetServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, UrunServisi 
 {
     public AnaEkranOzeti Hazirla()
     {
+        Oturum.YetkiIste(k => k.SatisYapabilir, "ana ekran özeti");
         DateTime bugun = DateTime.Today, ilkGun = bugun.AddDays(-29), yarin = bugun.AddDays(1);
         var urunListesi = urunler.Listele();
         using var isBirimi = Fabrika.Oku();

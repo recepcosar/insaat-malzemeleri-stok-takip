@@ -13,8 +13,9 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     public const string FisOnEki = "ORNEK-";
     private const string Yapan = "örnek";
 
-    /// <summary>Ürün, günlük ortalama satış, alış maliyeti ve yazın satışın ne kadar arttığı.</summary>
-    private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi);
+    /// <summary>Ürün, günlük ortalama satış, alış maliyeti ve yazın satışın ne kadar arttığı.
+    /// SonAylardaAzMal: kritik stok uyarısı görülebilsin diye bu ürünlere azar azar mal gelir.</summary>
+    private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi, bool SonAylardaAzMal = false);
 
     public void Yukle(int tohum = 2026)
     {
@@ -43,8 +44,9 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
             {
                 decimal miktar = GunlukMiktar(t, tarih, rastgele);
                 if (miktar <= 0) continue;
-                // Son üç haftada bazı ürünlere mal gelmesin ki kritik stok uyarısı görülebilsin.
-                if (stok[t.Urun] < miktar + t.Urun.KritikStok && gun < 344) MalGetir(isBirimi, t, tarih, stok);
+                bool azMal = t.SonAylardaAzMal && gun >= 290;
+                decimal altSinir = azMal ? 0 : t.Urun.KritikStok;
+                if (stok[t.Urun] < miktar + altSinir) MalGetir(isBirimi, t, tarih, stok, azMal);
                 if (stok[t.Urun] < miktar) continue;
 
                 Musteri? musteri = rastgele.NextDouble() < 0.35 ? musteriler[rastgele.Next(musteriler.Count)] : null;
@@ -92,15 +94,15 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         List<UrunTarifi> liste =
         [
             new(new PaketliUrun("Portland Çimento 50 kg", cimento.Id, 285m, 150, "torba", "palet", 40), 42, 195m, 0.55),
-            new(new PaketliUrun("Beyaz Çimento 25 kg", cimento.Id, 240m, 30, "torba", "palet", 60), 5, 165m, 0.35),
+            new(new PaketliUrun("Beyaz Çimento 25 kg", cimento.Id, 240m, 30, "torba", "palet", 60), 5, 165m, 0.35, SonAylardaAzMal: true),
             new(new DemirUrun("Nervürlü Demir Ø8", demir.Id, 34.5m, 1500, 8), 260, 25.4m, 0.5),
             new(new DemirUrun("Nervürlü Demir Ø12", demir.Id, 33.9m, 2500, 12), 420, 24.9m, 0.5),
             new(new DemirUrun("Nervürlü Demir Ø16", demir.Id, 33.9m, 2000, 16), 240, 24.9m, 0.45),
             new(new SeramikUrun("Yer Seramiği Gri 60x60", seramik.Id, 620m, 25, 1.44m), 7, 430m, 0.25),
             new(new SeramikUrun("Duvar Seramiği Beyaz 30x60", seramik.Id, 510m, 25, 1.62m), 6, 350m, 0.25),
             new(new PaketliUrun("Tuğla 13,5'luk", duvar.Id, 11.5m, 1500, "adet", "palet", 400), 330, 7.6m, 0.65),
-            new(new PaketliUrun("Briket 20'lik", duvar.Id, 24m, 500, "adet", "palet", 90), 95, 16m, 0.6),
-            new(new PaketliUrun("İç Cephe Boyası 15 L", boya.Id, 1850m, 10, "kova", "koli", 2), 3, 1290m, 0.3),
+            new(new PaketliUrun("Briket 20'lik", duvar.Id, 24m, 500, "adet", "palet", 90), 95, 16m, 0.6, SonAylardaAzMal: true),
+            new(new PaketliUrun("İç Cephe Boyası 15 L", boya.Id, 1850m, 15, "kova", "koli", 2), 3, 1290m, 0.3, SonAylardaAzMal: true),
             new(new PaketliUrun("XPS Isı Yalıtım Levhası 5 cm", yalitim.Id, 145m, 60, "adet", "paket", 8), 22, 98m, -0.3),
             new(new PaketliUrun("Yıkanmış Kum", agrega.Id, 780m, 20, "m³", "kamyon", 14), 6, 520m, 0.5)
         ];
@@ -123,10 +125,10 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         return liste;
     }
 
-    /// <summary>Yaklaşık bir aylık mal getirir.</summary>
-    private static void MalGetir(IIsBirimi isBirimi, UrunTarifi t, DateTime tarih, Dictionary<Urun, decimal> stok)
+    /// <summary>Normalde yaklaşık bir aylık, azMal ise dört günlük mal getirir.</summary>
+    private static void MalGetir(IIsBirimi isBirimi, UrunTarifi t, DateTime tarih, Dictionary<Urun, decimal> stok, bool azMal = false)
     {
-        decimal miktar = Math.Ceiling((decimal)t.GunlukTalep * 32 + t.Urun.KritikStok);
+        decimal miktar = Math.Ceiling((decimal)t.GunlukTalep * (azMal ? 4 : 32) + (azMal ? 0 : t.Urun.KritikStok));
         t.Urun.MaliyetiGuncelle(stok.GetValueOrDefault(t.Urun), miktar, t.Maliyet);
         isBirimi.Repository<StokHareketi>().Ekle(new MalGirisi(t.Urun, miktar, t.Maliyet, Yapan, "Tedarikçiden alım", tarih.AddHours(7)));
         stok[t.Urun] = stok.GetValueOrDefault(t.Urun) + miktar;
