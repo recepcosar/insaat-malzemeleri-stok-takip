@@ -78,6 +78,13 @@ public abstract class Urun : TemelVarlik
 
     // ---- Ortak davranış ----
 
+    /// <summary>Fiyatı yüzde olarak artırır. Eski satışlar değişmez: satış satırı o günkü fiyatı kopyalamıştır.</summary>
+    public void ZamYap(decimal yuzde) => SatisFiyati = ZamliFiyat(SatisFiyati, yuzde);
+
+    /// <summary>Zamlı fiyat, kuruşa yuvarlanmış: 34,50 ₺ + %7,5 = 37,09 ₺.</summary>
+    public static decimal ZamliFiyat(decimal fiyat, decimal yuzde)
+        => Math.Round(fiyat * (1 + yuzde / 100), 2, MidpointRounding.AwayFromZero);
+
     /// <summary>Bu ürünün alınıp satılabildiği birimler.</summary>
     public IReadOnlyList<string> Birimler => Carpanlar.Keys.ToList();
 

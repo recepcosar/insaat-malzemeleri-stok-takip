@@ -72,6 +72,43 @@ public class SenaryoTestleri
         Assert.Equal(3_078m, o.Satislar.Getir(yeni).ToplamTutar);
     }
 
+    [Fact(DisplayName = "Toplu zam yalnızca seçilen kategoriyi artırır, eski satışı değiştirmez")]
+    public void Toplu_zam()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(100);
+        int demirKategorisi = o.Urunler.KategoriEkle("Demir");
+        int demir = o.Urunler.Ekle(new DemirUrun("Demir Ø8", demirKategorisi, 34.5m, 0, 8));
+        int pasif = o.Urunler.Ekle(new DemirUrun("Eski demir", demirKategorisi, 30m, 0, 10));
+        o.Urunler.AktifligiDegistir(pasif);
+        int satis = o.Satislar.SatisYap(OdemeTuru.Nakit, null, [new SepetSatiri(cimento, 10, "torba")]);
+        decimal Fiyat(int id) => o.Urunler.Getir(id).SatisFiyati;
+
+        Assert.Equal(1, o.Urunler.TopluZam(demirKategorisi, 7.5m));
+        Assert.Equal((37.09m, 285m, 30m), (Fiyat(demir), Fiyat(cimento), Fiyat(pasif))); // 37,0875 → 37,09
+
+        Assert.Equal(2, o.Urunler.TopluZam(null, 10));
+        Assert.Equal((40.80m, 313.50m), (Fiyat(demir), Fiyat(cimento)));
+        Assert.Equal(2_850m, o.Satislar.Getir(satis).ToplamTutar);
+    }
+
+    [Fact(DisplayName = "Toplu zam: hatalı oran, boş kategori ve yetkisiz kullanıcı reddedilir")]
+    public void Toplu_zam_reddedilir()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(0);
+        int bosKategori = o.Urunler.KategoriEkle("Boş");
+        foreach (decimal oran in new[] { 0m, -10m, 201m })
+            Assert.Throws<DogrulamaHatasi>(() => o.Urunler.TopluZam(null, oran));
+        Assert.Throws<IsKuraliHatasi>(() => o.Urunler.TopluZam(bosKategori, 10));
+        foreach (Rol rol in new[] { Rol.SatisElemani, Rol.Depocu })
+        {
+            o.RolDegistir(rol);
+            Assert.Throws<YetkiHatasi>(() => o.Urunler.TopluZam(null, 10));
+        }
+        Assert.Equal(285m, o.Urunler.Getir(cimento).SatisFiyati);
+    }
+
     [Fact(DisplayName = "Senaryo 8: Satış elemanı maliyeti ve kârı göremez")]
     public void Satis_elemani_maliyet_goremez()
     {

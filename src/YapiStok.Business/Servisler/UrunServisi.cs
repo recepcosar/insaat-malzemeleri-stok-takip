@@ -70,6 +70,24 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
     public void AktifligiDegistir(int id)
         => Guncelle(id, u => { if (u.Aktif) u.PasifeAl(); else u.AktifeAl(); });
 
+    /// <summary>Bir kategorideki (null ise bütün) aktif ürünlere yüzde zam yapar. Hepsi tek seferde kaydedilir.</summary>
+    /// <returns>Fiyatı değişen ürün sayısı.</returns>
+    public int TopluZam(int? kategoriId, decimal yuzde)
+    {
+        Oturum.YetkiIste(k => k.Yonetebilir, "toplu zam");
+        Dogrula.Pozitif(yuzde, "Zam oranı");
+        Dogrula.Aralikta(yuzde, 0, 200, "Zam oranı (%)");
+
+        using var isBirimi = Fabrika.Yaz();
+        var urunler = isBirimi.Repository<Urun>().Sorgu()
+            .Where(u => u.Aktif && (kategoriId == null || u.KategoriId == kategoriId)).ToList();
+        if (urunler.Count == 0) throw new IsKuraliHatasi("Bu kategoride ürün yok, fiyat değişmedi.");
+
+        foreach (var urun in urunler) urun.ZamYap(yuzde);
+        isBirimi.Kaydet();
+        return urunler.Count;
+    }
+
     private static void AdKontrolu(IIsBirimi isBirimi, string ad, int haricId)
     {
         if (isBirimi.Repository<Urun>().Sorgu().Any(u => u.Ad == ad && u.Id != haricId))

@@ -1,3 +1,4 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using YapiStok.Business.Modeller;
 using YapiStok.UI.Formlar;
@@ -25,6 +26,7 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
             SatirDugmesiEkle("Sayım", "content/barcode", u => FormAc(new SayimFormu(uygulama, u.Id)));
         }
         if (kullanici.Yonetebilir) SatirDugmesiEkle("Sil / geri getir", "icon%20builder/actions_trash", SilGeriGetir);
+        if (kullanici.Yonetebilir) DugmeEkle("Toplu zam", "business%20objects/bo_price_item", () => FormAc(new TopluZamFormu(uygulama)));
         ExcelDugmesiEkle();
         DugmeEkle("Rapor", "print/print", () => Ekran.Dene(() => new StokRaporu(uygulama.Urunler.Listele()).Goster()));
         _pasifler = PasifKutusuEkle();
@@ -43,8 +45,8 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
         Gorunum.RowStyle += (_, e) =>
         {
             if (Gorunum.GetRow(e.RowHandle) is not UrunOzeti u) return;
-            if (!u.Aktif) e.Appearance.ForeColor = Color.Gray;
-            else if (u.Kritik) e.Appearance.ForeColor = Color.Firebrick;
+            if (!u.Aktif) e.Appearance.ForeColor = DXSkinColors.ForeColors.DisabledText;
+            else if (u.Kritik) e.Appearance.ForeColor = DXSkinColors.ForeColors.Critical;
         };
     }
 
