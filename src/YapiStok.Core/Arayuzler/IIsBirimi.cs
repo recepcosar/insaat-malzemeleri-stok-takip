@@ -10,6 +10,12 @@ public interface IIsBirimi : IDisposable
 {
     IRepository<T> Repository<T>() where T : TemelVarlik;
 
+    /// <summary>
+    /// Kayıtları yazar ama kalıcı yapmaz. Yeni kaydın Id'si gerektiğinde kullanılır;
+    /// Kaydet çağrılmazsa bunlar da geri alınır.
+    /// </summary>
+    void AraKaydet();
+
     /// <summary>Değişiklikleri kalıcı yapar. Çağrılmazsa hiçbir şey yazılmaz.</summary>
     void Kaydet();
 }
