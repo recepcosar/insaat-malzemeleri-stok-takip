@@ -1,4 +1,4 @@
-# YapiStok — Yapı Malzemesi Stok, Satış ve Veresiye Takip Sistemi
+# İnşaat Malzemeleri Stok Takip Otomasyonu (kod adı: YapiStok)
 
 Nesne Tabanlı Programlama dersi dönem projesi (bireysel). Sunum: 28.12.2026.
 Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesidir ve gerçek dükkân verisi içermez.

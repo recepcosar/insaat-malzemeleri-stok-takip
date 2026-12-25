@@ -8,6 +8,9 @@ namespace YapiStok.UI.Ortak;
 /// <summary>Bütün ekranların kullandığı küçük yardımcılar: mesajlar, düğmeler, hata yakalama.</summary>
 public static class Ekran
 {
+    /// <summary>Pencere başlıklarında ve fişte görünen ad. Projenin koddaki kısa adı YapiStok'tur.</summary>
+    public const string ProgramAdi = "İnşaat Malzemeleri Stok Takip Otomasyonu";
+
     public const string ParaBicimi = "#,##0.00 ₺";
     public const string MiktarBicimi = "#,##0.##";
     public const string TarihBicimi = "dd.MM.yyyy HH:mm";

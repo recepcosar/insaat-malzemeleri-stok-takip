@@ -24,7 +24,7 @@ public class AnaForm : XtraForm
         _uygulama = uygulama;
         var kullanici = uygulama.Oturum.Kullanici;
         AutoScaleMode = AutoScaleMode.None;
-        Text = $"YapiStok – {kullanici.AdSoyad} ({kullanici.Rol.Metin()})";
+        Text = $"{Ekran.ProgramAdi} – {kullanici.AdSoyad} ({kullanici.Rol.Metin()})";
         ClientSize = new Size(Ekran.Px(1280), Ekran.Px(760));
         WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;

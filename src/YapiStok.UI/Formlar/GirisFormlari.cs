@@ -10,7 +10,7 @@ public class GirisFormu : TemelKartFormu
     private readonly TextEdit _ad = MetinKutusu();
     private readonly TextEdit _sifre = MetinKutusu(sifre: true);
 
-    public GirisFormu(Uygulama uygulama) : base("YapiStok – Giriş", "Giriş yap", 420)
+    public GirisFormu(Uygulama uygulama) : base($"{Ekran.ProgramAdi} – Giriş", "Giriş yap", 480)
     {
         _uygulama = uygulama;
         StartPosition = FormStartPosition.CenterScreen;
@@ -31,7 +31,7 @@ public class IlkKurulumFormu : TemelKartFormu
     private readonly TextEdit _sifre = MetinKutusu(sifre: true);
     private readonly TextEdit _tekrar = MetinKutusu(sifre: true);
 
-    public IlkKurulumFormu(Uygulama uygulama) : base("YapiStok – İlk kurulum (patron hesabı)", "Hesabı oluştur", 480)
+    public IlkKurulumFormu(Uygulama uygulama) : base($"{Ekran.ProgramAdi} – İlk kurulum", "Patron hesabını oluştur", 520)
     {
         _uygulama = uygulama;
         StartPosition = FormStartPosition.CenterScreen;

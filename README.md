@@ -1,6 +1,6 @@
-# YapiStok
+# İnşaat Malzemeleri Stok Takip Otomasyonu
 
-Yapı malzemesi satan bir işletme için **stok, satış ve veresiye takip** programı.
+İnşaat malzemesi satan bir işletme için **stok, satış ve veresiye takip** programı. Koddaki kısa adı **YapiStok**.
 Nesne Tabanlı Programlama dersi dönem projesi (Windows Forms + DevExpress).
 
 ![Ana ekran](docs/ekranlar/ana-ekran.png)

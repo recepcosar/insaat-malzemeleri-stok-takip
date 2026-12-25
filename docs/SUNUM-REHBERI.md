@@ -4,7 +4,8 @@ Bu dosya sunuma hazırlanman için. Cümleleri ezberleme; ilgili dosyayı açıp
 
 ## 1. Projeyi 30 saniyede anlat
 
-"Yapı malzemesi satan bir işletmenin stok, satış ve veresiye takibini yapan bir program yazdım.
+"Projemin adı İnşaat Malzemeleri Stok Takip Otomasyonu. İnşaat malzemesi satan bir işletmenin stok,
+satış ve veresiye takibini yapıyor.
 Buradaki asıl zorluk ürünlerin farklı ölçülerle satılması: çimento torbayla, demir kiloyla, seramik kutuyla.
 Bunu kalıtım ve çok biçimlilikle çözdüm. Ayrıca ML.NET ile geçmiş satışlardan önümüzdeki 30 günü tahmin edip
 sipariş öneriyor."
@@ -89,6 +90,8 @@ Sunumdan önce: veritabanını sıfırla (programı kapat, çalıştığı yerde
 **Zam yapınca eski satışlar değişir mi?** Hayır. Fiyat ve maliyet satış anında satıra kopyalanıyor.
 
 **Demirin boyunu nasıl hesapladın?** Metre ağırlığı = çap² ÷ 162. Ø12 için 12 metrelik boy yaklaşık 10,67 kg; 20 ton 1.875 boy eder.
+
+**Dosyaların adı neden YapiStok?** Projenin koddaki kısa adı. Sınıf ve klasör adlarında uzun ad ve Türkçe karakter kullanmamak için.
 
 **Formları neden tasarımcıyla yapmadın?** Ekranların çoğu ortak bir ata sınıftan türüyor. Generic ve soyut ata sınıflarda tasarımcı çalışmaz; kodla kurunca ortak kısım tek yerde kaldı.
 

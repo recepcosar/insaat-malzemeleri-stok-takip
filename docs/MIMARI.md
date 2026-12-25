@@ -1,4 +1,4 @@
-# Mimari
+# İnşaat Malzemeleri Stok Takip Otomasyonu – Mimari
 
 ## Katmanlar
 
