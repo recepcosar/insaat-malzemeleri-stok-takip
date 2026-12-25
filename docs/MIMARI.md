@@ -36,11 +36,13 @@ erDiagram
         decimal KdvOrani
         decimal KritikStok
         decimal OrtalamaMaliyet
+        bool Bolunebilir "yalnızca Paketli"
         bool Aktif }
     StokHareketleri { int Id PK
-        string Tur "MalGirisi, SatisCikisi, SatisIptali, Fire, SayimFarki"
+        string Tur "MalGirisi, MalGirisiIptali, SatisCikisi, SatisIptali, Fire, SayimFarki"
         int UrunId FK
         int SatisId FK "boş olabilir"
+        int GirisId FK "iptal edilen giriş"
         decimal Etki "giriş +, çıkış -"
         decimal BirimMaliyet
         datetime Tarih
@@ -60,6 +62,7 @@ erDiagram
     SatisSatirlari { int Id PK
         int SatisId FK
         int UrunId FK
+        string UrunAdi "satış anındaki"
         decimal Miktar
         string Birim
         decimal BirimFiyat "satış anındaki"
@@ -68,6 +71,7 @@ erDiagram
     CariHareketler { int Id PK
         int MusteriId FK
         int SatisId FK "boş olabilir"
+        int IptalEdilenId FK "iptal edilen tahsilat"
         int Tur
         decimal Tutar "borç +, ödeme -" }
     Kullanicilar { int Id PK
@@ -77,6 +81,7 @@ erDiagram
 ```
 
 - **Stok tablosu yoktur:** stok = `StokHareketleri.Etki` toplamı. **Borç alanı yoktur:** borç = `CariHareketler.Tutar` toplamı.
+- `GirisId` ve `IptalEdilenId` kendi tablosuna bağlanır ve tekildir (unique): bir kayıt en fazla bir kez iptal edilebilir.
 - `Kullanicilar` tablosu ilişkisizdir; kayıtlara kullanıcının adı yazılır.
 - Ürün ve stok hareketi aileleri tek tabloda durur (Table Per Hierarchy); `Tur` sütunu hangi sınıf olduğunu söyler.
 
@@ -98,15 +103,19 @@ classDiagram
         #Carpanlar* Dictionary
         +AnaBirimeCevir(miktar, birim) decimal
         +MaliyetiGuncelle(...)
+        +MaliyetiYenidenHesapla(hareketler)
         +ZamYap(yuzde) }
-    class PaketliUrun { +decimal PaketIciMiktar }
+    class PaketliUrun { +decimal PaketIciMiktar
+        +bool Bolunebilir
+        +AnaBirimeCevir(miktar, birim) decimal }
     class DemirUrun { +decimal CapMm
         +decimal BoyMetre }
     class SeramikUrun { +decimal KutuMetrekare
         +AnaBirimeCevir(miktar, birim) decimal }
     class StokHareketi { <<abstract>>
         +decimal Etki
-        +TurAdi* string }
+        +TurAdi* string
+        +MaliyetiEtkiler bool }
     class Satis { -List~SatisSatiri~ satirlar
         +decimal ToplamTutar
         +SatirEkle(urun, miktar, birim)
@@ -124,6 +133,7 @@ classDiagram
     Urun <|-- DemirUrun
     Urun <|-- SeramikUrun
     StokHareketi <|-- MalGirisi
+    StokHareketi <|-- MalGirisiIptali
     StokHareketi <|-- SatisCikisi
     StokHareketi <|-- SatisIptali
     StokHareketi <|-- FireCikisi

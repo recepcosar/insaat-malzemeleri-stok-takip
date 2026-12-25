@@ -2,6 +2,30 @@
 
 Bu dosya sunuma hazırlanman için. Cümleleri ezberleme; ilgili dosyayı açıp kodu görerek oku.
 
+## 0. Önce bu beş fikri kavra
+
+Programdaki her şey bunlara dayanıyor. Bunları anladıysan hocanın sorularının çoğuna kendin cevap verirsin.
+
+**1. Stok yazılmaz, toplanır.** Veritabanında "stok = 119" diye bir sayı yok; yalnızca giriş ve çıkışlar var.
+XPS için 6.120 giriş − 6.001 çıkış = 119. Görmek için: **Ürünler ve stok** → ürünü seç → **Stok kartı**.
+Müşterinin borcu da aynı mantık: **Müşteriler** → **Ekstre**.
+
+**2. Silinmez, tersi yazılır.** 80 torbalık girişi yanlış yazdıysan o satır durur, altına −80 torbalık "Giriş iptali" eklenir.
+Toplam düzelir, kimin neden düzelttiği de belli olur. Muhasebede de böyle yapılır.
+
+**3. Her ürün kendi birimini bilir.** Satış ekranı "20 m²" ya da "1 palet" der, çevirme işini ürüne bırakır. Aynı metot, üç davranış:
+
+| Ürün | `AnaBirimeCevir` ne yapar? | Örnek |
+|---|---|---|
+| Demir | Ata sınıfın hesabı yeter: çarpar | 1 ton → 1.000 kg |
+| Seramik | Yukarı, tam kutuya yuvarlar | 20 m² → 14 kutu |
+| Çimento | Tam çıkmazsa reddeder | 1,5 torba → hata; yarım palet → 20 torba |
+
+**4. Ya hepsi ya hiçbiri.** Veresiye satışta üç şey birden yazılır: fiş, stok çıkışı, borç. Biri olmazsa hiçbiri yazılmaz (transaction).
+
+**5. Maliyet ortalamadır.** 100 torbayı 200 ₺'den, 300 torbayı 240 ₺'den aldın: (100×200 + 300×240) ÷ 400 = **230 ₺**.
+Kâr hesabında satış fiyatından önce KDV çıkarılır, çünkü KDV işletmenin parası değildir: 285 ÷ 1,20 = 237,50 ₺; kâr 7,50 ₺.
+
 ## 1. Projeyi 30 saniyede anlat
 
 "Projemin adı İnşaat Malzemeleri Stok Takip Otomasyonu. İnşaat malzemesi satan bir işletmenin stok,
@@ -22,16 +46,17 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 | 2 | **Ürünler ve stok** → aramaya `cimento` yaz | "Türkçe karakter yazmadan da buluyor. Stok üç birimle gösteriliyor." |
 | 3 | **Hızlı satış** → `portland` yaz, Enter → birimi `palet` yap | "1 palet = 40 torba; stoktan 40 torba düşecek." |
 | 4 | `yer ser` yaz, Enter → birim `m²`, miktar `20` | "Kutu bölünmez: 20 m² için 14 kutu satılıyor. Burada override var." |
-| 5 | Miktara `0` yaz | "Hatalı girişi hücreden çıkmadan yakalıyor." 20'ye geri al. |
+| 5 | Seramiğin miktarına `0` yaz, `Esc` ile geri al. Çimentonun birimini `torba` yapıp `1,5` yaz, sonra yine 1 palet yap | "Hatalı girişi hücreden çıkmadan yakalıyor. Çimento yarım satılmaz; bu kural ürünün kendi sınıfında." |
 | 6 | **Veresiye** seç, müşteri seçmeden tamamla | "Müşteri seçmelisin diyor; sepet kaybolmuyor." |
 | 7 | `Örnek İnşaat` seç, tamamla, fişi aç | "Rapor XtraReports ile. PDF'e çevrilebilir." |
 | 8 | **Müşteriler** → Ekstre | "Borç, sattığım tutar kadar arttı." |
 | 9 | **Satışlar** → satışı iptal et, neden yaz | "Silinmedi. Üstü çizildi, nedeni yazıldı." |
 | 10 | **Stok hareketleri** | "İptal, artı yönde ters kayıt olarak burada." |
-| 11 | **Ürünler ve stok** → **Toplu zam** → Demir, %10. Sonra eski bir demir satışının fişini aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
-| 12 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
-| 13 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
-| 14 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
+| 11 | **Ürünler ve stok** → Portland Çimento → **Stok kartı** | "Stok sayı olarak tutulmuyor, bu satırların toplamı. Yanlış giriş de buradan ters kayıtla iptal ediliyor." |
+| 12 | **Ürünler ve stok** → **Toplu zam** → Demir, %10. Sonra eski bir demir satışının fişini aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
+| 13 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
+| 14 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
+| 15 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
 
 ## 3. Hangi OOP kavramı nerede?
 
@@ -40,7 +65,7 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 | **Kapsülleme** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs), [Satis.cs](../src/YapiStok.Core/Varliklar/Satis.cs) | Fiyat eksi olamaz, çünkü `set` içinde kontrol var. `OrtalamaMaliyet` `private set`. Satış satırları dışarıya salt okunur verilir. |
 | **Kalıtım** | [DemirUrun.cs](../src/YapiStok.Core/Varliklar/DemirUrun.cs) | Ad, fiyat, KDV gibi ortak alanlar `Urun`'da. Demir yalnızca çap ve boyu ekler. |
 | **Soyut sınıf** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) | "Ürün" diye bir şey satılmaz; çimento, demir satılır. O yüzden `new Urun()` yazılamaz. |
-| **Çok biçimlilik** | [SeramikUrun.cs](../src/YapiStok.Core/Varliklar/SeramikUrun.cs) | `AnaBirimeCevir` tek çağrı; demirde kiloya, seramikte tam kutuya çevirir. Satış kodunda `if (demir ise)` yok. |
+| **Çok biçimlilik** | [SeramikUrun.cs](../src/YapiStok.Core/Varliklar/SeramikUrun.cs) | `AnaBirimeCevir` tek çağrı; demirde kiloya çevirir, seramikte tam kutuya yuvarlar, çimentoda yarım torbayı reddeder. Satış kodunda `if (demir ise)` yok. |
 | **Interface** | [ITahminMotoru.cs](../src/YapiStok.Core/Arayuzler/ITahminMotoru.cs) | ML.NET ve basit ortalama aynı sözleşmeyi uygular; servis hangisi olduğunu bilmez. |
 | **Generic** | [Repository.cs](../src/YapiStok.Data/Depolar/Repository.cs), [TemelListeSayfasi.cs](../src/YapiStok.UI/Ortak/TemelListeSayfasi.cs) | Tek `Repository<T>` bütün tablolara yeter. Arama ve Excel bir kez yazıldı. |
 | **Koleksiyonlar** | [SatisServisi.cs](../src/YapiStok.Business/Servisler/SatisServisi.cs) | Sepet `List`, kalan stok `Dictionary` (ürün → miktar). |
@@ -68,11 +93,19 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 
 **Neden soyut sınıf, neden interface değil?** `Urun`'da ortak kod ve alan var (ad, fiyat, maliyet hesabı); bunu soyut sınıf taşır. `ITahminMotoru`'nda ortak kod yok, yalnızca "şunu yapabilmelisin" sözleşmesi var.
 
-**`virtual` ile `abstract` farkı?** `abstract` metodun gövdesi yoktur, alt sınıf yazmak zorundadır (`TurAdi`). `virtual` metodun gövdesi vardır, isteyen değiştirir (`AnaBirimeCevir`; yalnızca seramik değiştirdi).
+**`virtual` ile `abstract` farkı?** `abstract` metodun gövdesi yoktur, alt sınıf yazmak zorundadır (`TurAdi`). `virtual` metodun gövdesi vardır, isteyen değiştirir (`AnaBirimeCevir`; seramik ve paketli ürün değiştirdi, demir olduğu gibi kullanıyor).
 
 **`override` içinde `base` ne işe yarıyor?** Seramik önce ata sınıfın hesabını kullanıyor, sonra yukarı yuvarlıyor. Aynı kodu iki kez yazmıyorum.
 
 **Stok neden tabloda bir sütun değil?** Yalnızca sayı tutsam neden değiştiği bilinmezdi. Hareketleri tutunca kim, ne zaman, neden sorularının cevabı kalıyor. Bedeli her seferinde toplama yapmak; bu boyutta fark edilmiyor.
+
+**Mal girişini yanlış yazarsan?** Stok kartından iptal edilir. Giriş silinmez, ters kaydı atılır; ortalama maliyet de kalan hareketlerden baştan hesaplanır ([Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) → `MaliyetiYenidenHesapla`).
+
+**O maldan satmışsan?** Stok eksiye düşecekse program iptal etmez. Önce doğru giriş eklenir, sonra yanlış olan iptal edilir. Arada yapılan satışların kârı eski maliyetle kalır, çünkü satış satırı o günkü maliyeti kopyalamıştır.
+
+**Aynı kaydı iki kez iptal edersen?** Servis kontrol ediyor; ayrıca veritabanında tekil (unique) indeks var, kod hata yapsa bile ikinci iptal yazılamaz.
+
+**Migration nedir, örneğin var mı?** Veritabanı şemasının sürüm kaydıdır. `Migrations` klasöründe üç tane var. İkincisi "bölünebilir mi" ve "satış günündeki ürün adı" sütunlarını ekliyor, eski kayıtları da dolduruyor. Program açılırken eksik olanlar kendiliğinden uygulanıyor; veri kaybolmuyor.
 
 **Transaction nedir, neden var?** Birlikte olması gereken işlemlerin ya hepsi ya hiçbiri yazılır. Fiş yazılıp stok düşmeden elektrik gitse kayıt bozulurdu.
 
@@ -90,7 +123,7 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 
 **Neden `double` değil `decimal`?** `double` ikilik sistemde tutulduğu için 0,1 gibi sayıları tam saklayamaz, para hesabında kuruş kayar.
 
-**Zam yapınca eski satışlar değişir mi?** Hayır. Fiyat ve maliyet satış anında satıra kopyalanıyor.
+**Zam yapınca eski satışlar değişir mi?** Hayır. Ürün adı, fiyat ve maliyet satış anında satıra kopyalanıyor. Ürünün adını değiştirsen bile eski fişte eski adı kalır.
 
 **Demirin boyunu nasıl hesapladın?** Metre ağırlığı = çap² ÷ 162. Ø12 için 12 metrelik boy yaklaşık 10,67 kg; 20 ton 1.875 boy eder.
 

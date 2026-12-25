@@ -13,7 +13,8 @@ Nesne Tabanlı Programlama dersi dönem projesi (Windows Forms + DevExpress).
 - **Stok hareketleri:** Mal girişi, fire, sayım. Stok elle yazılmaz, hareketlerin toplamından hesaplanır.
 - **Hızlı satış:** Nakit, kart, veresiye. Stok yetmezse veya müşterinin risk limiti aşılırsa satış yapılmaz.
 - **Müşteri hesabı:** Borç, tahsilat, ekstre.
-- **Satış iptali:** Kayıt silinmez; ters kayıtla stok ve borç geri alınır, kimin neden iptal ettiği yazılır.
+- **Stok kartı:** Bir ürünün bütün giriş ve çıkışları; stoğun nasıl oluştuğu satır satır görünür.
+- **İptal:** Satış, mal girişi ve tahsilat silinmez; ters kayıtla geri alınır, kimin neden iptal ettiği yazılır.
 - **Yapay zekâ:** ML.NET ile önümüzdeki 30 günün satış tahmini ve sipariş önerisi.
 - **Rapor:** Satış fişi ve stok raporu (yazdırma, PDF), listeleri Excel'e aktarma.
 - **Toplu zam:** Bir kategorinin fiyatları yüzdeyle artırılır; eski satışlar değişmez.
@@ -52,7 +53,7 @@ src/YapiStok.Core       Varlıklar, iş kuralları, arayüzler, hata sınıflar�
 src/YapiStok.Data       EF Core, SQLite, repository ve iş birimi
 src/YapiStok.Business   Servisler ve ML.NET tahmini
 src/YapiStok.UI         DevExpress ekranları ve raporlar
-tests/YapiStok.Tests    34 test
+tests/YapiStok.Tests    42 test
 docs/MIMARI.md          Veritabanı (ER) ve sınıf (UML) diyagramları
 ```
 

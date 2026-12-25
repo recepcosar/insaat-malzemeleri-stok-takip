@@ -22,8 +22,12 @@ Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesid
 
 ## Kurallar
 - Stok elle yazılmaz; `StokHareketi` toplamından hesaplanır. Stok eksiye düşmez.
-- Hiçbir kayıt silinmez: kartlar pasife alınır, satışlar ters kayıtla iptal edilir (kim, ne zaman, neden).
-- Satış satırı o anki fiyatı ve maliyeti kopyalar.
+- Hiçbir kayıt silinmez: kartlar pasife alınır; satış, mal girişi ve tahsilat ters kayıtla iptal edilir (kim, ne zaman, neden).
+- Mal girişi iptalinde ortalama maliyet hareketlerden yeniden hesaplanır. Satılmış mal yüzünden stok eksiye düşecekse iptal edilmez.
+- Tahsilat borçtan fazla olamaz.
+- Bölünmeyen ürün (torba, adet, kova) küsuratlı alınmaz, satılmaz, sayılmaz.
+- Ana birim ürün oluşturulurken verilir, sonradan değişmez.
+- Satış satırı o anki ürün adını, fiyatı ve maliyeti kopyalar.
 - Satış, stok çıkışı ve müşteri borcu tek transaction içinde yazılır.
 - Veresiye yalnızca izinli müşteriye, risk limitine kadar.
 - Para `decimal`; yuvarlama satır bazında kuruşa, `MidpointRounding.AwayFromZero`.
@@ -43,6 +47,9 @@ Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesid
 8. Satış elemanı maliyet ve kâr göremez
 9. Silinen (pasif) ürün listede çıkmaz, geçmiş satışta durur
 10. ML.NET tahmini son 30 günlük geri testten geçirilir
+11. Yanlış mal girişi iptal edilir → kayıt durur, stok ve ortalama maliyet doğru değere döner
+12. Yanlış tahsilat iptal edilir → borç eski haline döner
+13. 1,5 torba çimento istenir → hata; 1,5 m³ kum satılır
 
 ## Komutlar
 - Derle: `dotnet build YapiStok.slnx`
