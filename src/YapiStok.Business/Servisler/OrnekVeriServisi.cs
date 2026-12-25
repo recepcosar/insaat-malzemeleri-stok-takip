@@ -17,20 +17,22 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     /// SonAylardaAzMal: kritik stok uyarısı görülebilsin diye bu ürünlere azar azar mal gelir.</summary>
     private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi, bool SonAylardaAzMal = false);
 
-    public void Yukle(int tohum = 2026)
+    /// <param name="tohum">Aynı tohum, aynı gün için hep aynı veriyi üretir.</param>
+    /// <param name="bugun">Verinin bittiği gün; boşsa bugün.</param>
+    public void Yukle(int tohum = 2026, DateTime? bugun = null)
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "örnek veri yükleme");
         using var isBirimi = Fabrika.Yaz();
         if (isBirimi.Repository<Urun>().Sorgu().Any())
             throw new IsKuraliHatasi("Örnek veri yalnızca boş programa yüklenebilir.");
 
-        // Tohum sabit: her kurulumda aynı veri oluşur, sunumda sürpriz çıkmaz.
         var rastgele = new Random(tohum);
         List<UrunTarifi> tarifler = UrunleriEkle(isBirimi);
         List<Musteri> musteriler = MusterileriEkle(isBirimi);
         var stok = new Dictionary<Urun, decimal>();
 
-        DateTime ilkGun = DateTime.Today.AddDays(-365);
+        DateTime sonGun = (bugun ?? DateTime.Today).Date;
+        DateTime ilkGun = sonGun.AddDays(-365);
         foreach (var t in tarifler) MalGetir(isBirimi, t, ilkGun, stok);
 
         var borclar = musteriler.ToDictionary(m => m, _ => 0m);
@@ -75,7 +77,7 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         }
 
         if (stok[tarifler[0].Urun] >= 2)
-            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(tarifler[0].Urun, 2, Yapan, "Yırtık torba", DateTime.Today.AddDays(-4)));
+            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(tarifler[0].Urun, 2, Yapan, "Yırtık torba", sonGun.AddDays(-4)));
         isBirimi.Kaydet();
     }
 

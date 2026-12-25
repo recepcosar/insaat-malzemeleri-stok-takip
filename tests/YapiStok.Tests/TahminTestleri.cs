@@ -40,6 +40,24 @@ public class TahminTestleri
         Assert.True(o.Ozet.Hazirla().OrnekVeriVar);
     }
 
+    [Theory(DisplayName = "Örnek veri hangi gün yüklenirse yüklensin sunuma uygun")]
+    [InlineData("2026-12-26")]
+    [InlineData("2026-12-27")]
+    [InlineData("2026-12-28")]
+    [InlineData("2027-01-04")]
+    public void Ornek_veri_her_gun_uygun(string gun)
+    {
+        using var o = new TestOrtami();
+        o.OrnekVeri.Yukle(bugun: DateTime.Parse(gun));
+        var urunler = o.Urunler.Listele();
+        decimal Stok(string ad) => urunler.Single(u => u.Ad.StartsWith(ad)).Stok;
+
+        Assert.All(urunler, u => Assert.True(u.Stok >= 0));
+        Assert.InRange(urunler.Count(u => u.Kritik), 1, 5);
+        // Sunumdaki satış: 1 palet çimento, 1 ton demir, 20 m² seramik
+        Assert.True(Stok("Portland") >= 40 && Stok("Nervürlü Demir Ø12") >= 1000 && Stok("Yer Seramiği") >= 14);
+    }
+
     [Fact(DisplayName = "Hiç satışı olmayan üründe program çökmez")]
     public void Gecmisi_olmayan_urun()
     {
