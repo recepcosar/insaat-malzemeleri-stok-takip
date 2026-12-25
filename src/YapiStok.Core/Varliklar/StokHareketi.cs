@@ -40,6 +40,9 @@ public abstract class StokHareketi : TemelVarlik
 
     /// <summary>Her hareket türü kendi adını söyler (çok biçimlilik).</summary>
     public abstract string TurAdi { get; }
+
+    /// <summary>Ortalama maliyeti yalnızca stoğa geri giren mal değiştirir; satış, fire ve sayım değiştirmez.</summary>
+    public virtual bool MaliyetiEtkiler => false;
 }
 
 /// <summary>Tedarikçiden gelen mal (stok artar).</summary>
@@ -53,6 +56,23 @@ public class MalGirisi : StokHareketi
                kullaniciAdi, aciklama, tarih) { }
 
     public override string TurAdi => "Mal girişi";
+    public override bool MaliyetiEtkiler => true;
+}
+
+/// <summary>Yanlış yazılan mal girişinin TERS KAYDI: giriş silinmez, aynı miktar geri çıkarılır.</summary>
+public class MalGirisiIptali : StokHareketi
+{
+    private MalGirisiIptali() { }
+
+    public MalGirisiIptali(MalGirisi giris, string kullaniciAdi, string neden)
+        : base(giris.Urun!, -giris.Etki, giris.BirimMaliyet, kullaniciAdi,
+               Dogrula.BosOlmasin(neden, "İptal nedeni"), null)
+        => GirisId = giris.Id;
+
+    /// <summary>Hangi mal girişinin iptali olduğu.</summary>
+    public int GirisId { get; private set; }
+
+    public override string TurAdi => "Giriş iptali";
 }
 
 /// <summary>Satılan mal (stok azalır).</summary>
@@ -78,6 +98,7 @@ public class SatisIptali : StokHareketi
         => Satis = satis;
 
     public override string TurAdi => "Satış iptali";
+    public override bool MaliyetiEtkiler => true;
 }
 
 /// <summary>Kırılan, yırtılan, bozulan mal. Nedeni yazılmadan kaydedilemez.</summary>

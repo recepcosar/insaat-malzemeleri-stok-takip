@@ -29,6 +29,61 @@ public class StokServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
         isBirimi.Kaydet();
     }
 
+    /// <summary>
+    /// Yanlış yazılan mal girişini ters kayıtla geri alır (silmez) ve ortalama maliyeti
+    /// kalan hareketlerden yeniden hesaplar.
+    /// </summary>
+    public void GirisIptalEt(int hareketId, string neden)
+    {
+        Oturum.YetkiIste(k => k.Yonetebilir, "mal girişi iptali");
+        using var isBirimi = Fabrika.Yaz();
+        var giris = isBirimi.Repository<MalGirisi>().Sorgu(h => h.Urun).FirstOrDefault(h => h.Id == hareketId)
+                    ?? throw new IsKuraliHatasi("Yalnızca mal girişi iptal edilebilir.");
+        var urun = giris.Urun!;
+
+        if (isBirimi.Repository<MalGirisiIptali>().Sorgu().Any(h => h.GirisId == hareketId))
+            throw new IsKuraliHatasi("Bu mal girişi zaten iptal edilmiş.");
+        decimal eldeki = EldekiStok(isBirimi, urun.Id);
+        if (giris.Etki > eldeki)
+            throw new IsKuraliHatasi($"Bu maldan satılmış: elde {eldeki:#,##0.##} {urun.AnaBirim} var, giriş {giris.Etki:#,##0.##} {urun.AnaBirim}. "
+                                     + "Önce doğru girişi ekle, sonra yanlış olanı iptal et.");
+
+        isBirimi.Repository<StokHareketi>().Ekle(new MalGirisiIptali(giris, KullaniciAdi, neden));
+        isBirimi.AraKaydet(); // aynı transaction içinde: yeni kayıt aşağıdaki sorguda görünsün
+
+        var hareketler = UrunHareketleri(isBirimi, urun.Id);
+        var iptaller = IptalEdilenGirisler(hareketler);
+        urun.MaliyetiYenidenHesapla(hareketler.Where(h => h is not MalGirisiIptali && !iptaller.Contains(h.Id)));
+        isBirimi.Kaydet();
+    }
+
+    /// <summary>Bir ürünün bütün hareketleri ve her birinden sonra kalan stok (müşteri ekstresinin ürün için olanı).</summary>
+    public List<StokKartiSatiri> StokKarti(int urunId)
+    {
+        bool maliyetGorur = Oturum.Kullanici.MaliyetGorebilir;
+        using var isBirimi = Fabrika.Oku();
+        var hareketler = UrunHareketleri(isBirimi, urunId);
+        var iptaller = IptalEdilenGirisler(hareketler);
+
+        var satirlar = new List<StokKartiSatiri>();
+        decimal kalan = 0;
+        foreach (var h in hareketler)
+        {
+            kalan += h.Etki; // yürüyen stok
+            satirlar.Add(new StokKartiSatiri(h.Id, h.Tarih, h.TurAdi, Math.Max(h.Etki, 0), Math.Max(-h.Etki, 0), kalan,
+                maliyetGorur ? h.BirimMaliyet : null, h.Aciklama ?? h.Satis?.FisNo, h.KullaniciAdi,
+                h is MalGirisi && !iptaller.Contains(h.Id)));
+        }
+        return satirlar;
+    }
+
+    private static List<StokHareketi> UrunHareketleri(IIsBirimi isBirimi, int urunId)
+        => isBirimi.Repository<StokHareketi>().Sorgu(h => h.Satis).Where(h => h.UrunId == urunId)
+            .OrderBy(h => h.Tarih).ThenBy(h => h.Id).ToList();
+
+    private static HashSet<int> IptalEdilenGirisler(List<StokHareketi> hareketler)
+        => hareketler.OfType<MalGirisiIptali>().Select(h => h.GirisId).ToHashSet();
+
     public void FireKaydet(int urunId, decimal miktar, string birim, string neden)
     {
         Oturum.YetkiIste(k => k.StokIsleyebilir, "fire kaydı");

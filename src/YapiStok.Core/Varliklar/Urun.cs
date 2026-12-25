@@ -116,6 +116,22 @@ public abstract class Urun : TemelVarlik
         OrtalamaMaliyet = Math.Round(toplamDeger / (eldeki + gelenMiktar), 4, MidpointRounding.AwayFromZero);
     }
 
+    /// <summary>
+    /// Ortalama maliyeti hareketlerden baştan hesaplar. Yanlış bir mal girişi iptal edilince,
+    /// o giriş hiç olmamış gibi doğru maliyeti bulmak için kullanılır.
+    /// </summary>
+    /// <param name="hareketler">Eskiden yeniye sıralı; iptal edilen girişler ayıklanmış.</param>
+    public void MaliyetiYenidenHesapla(IEnumerable<StokHareketi> hareketler)
+    {
+        OrtalamaMaliyet = 0;
+        decimal stok = 0;
+        foreach (var hareket in hareketler)
+        {
+            if (hareket.MaliyetiEtkiler) MaliyetiGuncelle(stok, hareket.Etki, hareket.BirimMaliyet);
+            stok += hareket.Etki;
+        }
+    }
+
     protected decimal CarpanBul(string birim)
         => Carpanlar.TryGetValue(birim, out decimal carpan)
             ? carpan

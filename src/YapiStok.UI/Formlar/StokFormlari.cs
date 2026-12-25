@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using YapiStok.Business.Modeller;
 using YapiStok.Core.Varliklar;
 using YapiStok.UI.Ortak;
 
@@ -75,5 +76,39 @@ public class SayimFormu : StokIslemFormu
     {
         decimal fark = Uygulama.Stok.SayimKaydet(Urun.Id, Miktar.Value, _neden.Text);
         Ekran.Bilgi(fark == 0 ? "Sayım stokla aynı, fark yok." : $"Fark kaydedildi: {fark:+#,##0.##;-#,##0.##} {Urun.AnaBirim}");
+    }
+}
+
+/// <summary>
+/// Bir ürünün bütün hareketleri. Stok hiçbir yerde sayı olarak yazılmaz;
+/// ekrandaki stok, buradaki girişlerden çıkışların çıkarılmasıyla bulunur.
+/// </summary>
+public class StokKartiFormu : DokumFormu<StokKartiSatiri>
+{
+    private readonly UrunOzeti _urun;
+
+    public StokKartiFormu(Uygulama uygulama, UrunOzeti urun) : base(uygulama, $"Stok kartı – {urun.Ad}", "Mal girişini")
+    {
+        _urun = urun;
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Tarih), "Tarih", 130, Ekran.TarihBicimi);
+        // Biçimdeki üçüncü bölüm sıfır içindir: 0 yerine boş görünür.
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Hareket), "Hareket", 110);
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Giris), "Giriş", 90, "+#,##0.##;;' '");
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Cikis), "Çıkış", 90, "−#,##0.##;;' '");
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Kalan), $"Kalan ({urun.Birim})", 110, Ekran.MiktarBicimi);
+        if (uygulama.Oturum.Kullanici.MaliyetGorebilir)
+            Gorunum.KolonEkle(nameof(StokKartiSatiri.BirimMaliyet), "Birim maliyet", 110, Ekran.ParaBicimi);
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Aciklama), "Açıklama", 200);
+        Gorunum.KolonEkle(nameof(StokKartiSatiri.Kullanici), "Kaydeden", 90);
+    }
+
+    protected override List<StokKartiSatiri> VeriGetir() => Uygulama.Stok.StokKarti(_urun.Id);
+    protected override bool IptalEdilebilir(StokKartiSatiri s) => s.IptalEdilebilir;
+    protected override void IptalEt(StokKartiSatiri s, string neden) => Uygulama.Stok.GirisIptalEt(s.Id, neden);
+
+    protected override string Aciklama(List<StokKartiSatiri> satirlar)
+    {
+        decimal giris = satirlar.Sum(s => s.Giris), cikis = satirlar.Sum(s => s.Cikis);
+        return $"Stok = {giris:#,##0.##} giriş − {cikis:#,##0.##} çıkış = {giris - cikis:#,##0.##} {_urun.Birim}";
     }
 }

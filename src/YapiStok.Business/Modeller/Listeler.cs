@@ -14,9 +14,13 @@ public record UrunOzeti(int Id, string Ad, string Kategori, string Tur, decimal 
 
 public record StokHareketiOzeti(DateTime Tarih, string Urun, string Tur, decimal Miktar, string Birim, string? Aciklama, string Kullanici);
 
+/// <summary>Stok kartının bir satırı. Kalan: o hareketten sonra elde kalan miktar.</summary>
+public record StokKartiSatiri(int Id, DateTime Tarih, string Hareket, decimal Giris, decimal Cikis, decimal Kalan, decimal? BirimMaliyet,
+                              string? Aciklama, string Kullanici, bool IptalEdilebilir);
+
 public record MusteriOzeti(int Id, string Ad, string? Telefon, bool VeresiyeIzni, decimal RiskLimiti, decimal Bakiye, bool Aktif, string AramaMetni);
 
-public record EkstreSatiri(DateTime Tarih, string Aciklama, decimal Borc, decimal Alacak, decimal Bakiye, string Kullanici);
+public record EkstreSatiri(int Id, DateTime Tarih, string Aciklama, decimal Borc, decimal Alacak, decimal Bakiye, string Kullanici, bool IptalEdilebilir);
 
 public record SatisOzeti(int Id, string FisNo, DateTime Tarih, string Musteri, string Odeme, decimal Tutar, decimal? Kar,
                          string Durum, string? IptalNedeni, string? IptalEden, string Kullanici, string AramaMetni);

@@ -72,24 +72,28 @@ public class TahsilatFormu : TemelKartFormu
 }
 
 /// <summary>Müşterinin borç/alacak dökümü; son sütunda yürüyen bakiye.</summary>
-public class EkstreFormu : XtraForm
+public class EkstreFormu : DokumFormu<EkstreSatiri>
 {
-    public EkstreFormu(Uygulama uygulama, MusteriOzeti musteri)
-    {
-        AutoScaleMode = AutoScaleMode.None;
-        Text = $"Hesap ekstresi – {musteri.Ad}";
-        ClientSize = new Size(Ekran.Px(900), Ekran.Px(520));
-        StartPosition = FormStartPosition.CenterParent;
+    private readonly int _musteriId;
 
-        var (kontrol, gorunum) = Izgara.Olustur();
-        gorunum.KolonEkle(nameof(EkstreSatiri.Tarih), "Tarih", 130, Ekran.TarihBicimi);
-        gorunum.KolonEkle(nameof(EkstreSatiri.Aciklama), "Açıklama", 260);
-        gorunum.KolonEkle(nameof(EkstreSatiri.Borc), "Borç", 110, Ekran.ParaBicimi);
-        gorunum.KolonEkle(nameof(EkstreSatiri.Alacak), "Alacak", 110, Ekran.ParaBicimi);
-        gorunum.KolonEkle(nameof(EkstreSatiri.Bakiye), "Bakiye", 110, Ekran.ParaBicimi);
-        gorunum.KolonEkle(nameof(EkstreSatiri.Kullanici), "Kaydeden", 90);
-        kontrol.DataSource = uygulama.Musteriler.Ekstre(musteri.Id);
-        Controls.Add(kontrol);
-        Shown += (_, _) => gorunum.MoveLast(); // en son hareket görünsün
+    public EkstreFormu(Uygulama uygulama, MusteriOzeti musteri) : base(uygulama, $"Hesap ekstresi – {musteri.Ad}", "Tahsilatı")
+    {
+        _musteriId = musteri.Id;
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Tarih), "Tarih", 130, Ekran.TarihBicimi);
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Aciklama), "Açıklama", 260);
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Borc), "Borç", 110, Ekran.ParaBicimi + ";;' '");
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Alacak), "Alacak", 110, Ekran.ParaBicimi + ";;' '");
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Bakiye), "Bakiye", 110, Ekran.ParaBicimi);
+        Gorunum.KolonEkle(nameof(EkstreSatiri.Kullanici), "Kaydeden", 90);
+    }
+
+    protected override List<EkstreSatiri> VeriGetir() => Uygulama.Musteriler.Ekstre(_musteriId);
+    protected override bool IptalEdilebilir(EkstreSatiri s) => s.IptalEdilebilir;
+    protected override void IptalEt(EkstreSatiri s, string neden) => Uygulama.Musteriler.TahsilatIptalEt(s.Id, neden);
+
+    protected override string Aciklama(List<EkstreSatiri> satirlar)
+    {
+        decimal borc = satirlar.Sum(s => s.Borc), alacak = satirlar.Sum(s => s.Alacak);
+        return $"Kalan borç = {borc.ToString(Ekran.ParaBicimi)} borç − {alacak.ToString(Ekran.ParaBicimi)} alacak = {(borc - alacak).ToString(Ekran.ParaBicimi)}";
     }
 }

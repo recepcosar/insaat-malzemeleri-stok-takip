@@ -1,5 +1,6 @@
 using YapiStok.Business.Modeller;
 using YapiStok.Core.Arayuzler;
+using YapiStok.Core.Hatalar;
 using YapiStok.Core.Varliklar;
 using YapiStok.Core.Yardimcilar;
 
@@ -72,7 +73,23 @@ public class MusteriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelSe
         Oturum.YetkiIste(k => k.SatisYapabilir, "tahsilat alma");
         using var isBirimi = Fabrika.Yaz();
         var musteri = isBirimi.Repository<Musteri>().Getir(musteriId);
+        decimal borc = Bakiye(isBirimi, musteriId);
+        if (tutar > borc)
+            throw new IsKuraliHatasi($"Tahsilat borçtan fazla olamaz. {musteri.Ad} borcu: {Math.Max(borc, 0):N2} ₺.");
         isBirimi.Repository<CariHareket>().Ekle(CariHareket.Tahsilat(musteri, tutar, KullaniciAdi, aciklama));
+        isBirimi.Kaydet();
+    }
+
+    /// <summary>Yanlış yazılan tahsilatı ters kayıtla geri alır; borç eski haline döner.</summary>
+    public void TahsilatIptalEt(int hareketId, string neden)
+    {
+        Oturum.YetkiIste(k => k.Yonetebilir, "tahsilat iptali");
+        using var isBirimi = Fabrika.Yaz();
+        var depo = isBirimi.Repository<CariHareket>();
+        var tahsilat = depo.Sorgu(h => h.Musteri).FirstOrDefault(h => h.Id == hareketId)
+                       ?? throw new IsKuraliHatasi("Tahsilat bulunamadı.");
+        if (depo.Sorgu().Any(h => h.IptalEdilenId == hareketId)) throw new IsKuraliHatasi("Bu tahsilat zaten iptal edilmiş.");
+        depo.Ekle(CariHareket.TahsilatIptali(tahsilat, KullaniciAdi, neden));
         isBirimi.Kaydet();
     }
 
@@ -83,12 +100,15 @@ public class MusteriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelSe
         var hareketler = isBirimi.Repository<CariHareket>().Sorgu()
             .Where(h => h.MusteriId == musteriId).OrderBy(h => h.Tarih).ThenBy(h => h.Id).ToList();
 
+        var iptaller = hareketler.Select(h => h.IptalEdilenId).ToHashSet();
+
         var satirlar = new List<EkstreSatiri>();
         decimal bakiye = 0;
         foreach (var h in hareketler)
         {
             bakiye += h.Tutar; // yürüyen bakiye
-            satirlar.Add(new EkstreSatiri(h.Tarih, h.Aciklama, Math.Max(h.Tutar, 0), Math.Max(-h.Tutar, 0), bakiye, h.KullaniciAdi));
+            satirlar.Add(new EkstreSatiri(h.Id, h.Tarih, h.Aciklama, Math.Max(h.Tutar, 0), Math.Max(-h.Tutar, 0), bakiye, h.KullaniciAdi,
+                                          h.Tur == CariHareketTuru.Tahsilat && !iptaller.Contains(h.Id)));
         }
         return satirlar;
     }

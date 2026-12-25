@@ -79,7 +79,7 @@ public class AnaEkranSayfasi : TemelSayfa
         List<(string Baslik, string Deger)> kartlar =
         [
             ($"Bugünkü satış ({ozet.BugunkuFis} fiş)", ozet.BugunkuSatis.ToString(Ekran.ParaBicimi)),
-            ("Bugün kasaya giren", ozet.BugunkuTahsilat.ToString(Ekran.ParaBicimi)),
+            ("Bugün alınan ödeme", ozet.BugunkuTahsilat.ToString(Ekran.ParaBicimi)),
             ("Müşterilerden alacak", ozet.ToplamAlacak.ToString(Ekran.ParaBicimi))
         ];
         if (ozet.StokDegeri is decimal deger) kartlar.Add(("Stok değeri (maliyet)", deger.ToString(Ekran.ParaBicimi)));

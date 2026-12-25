@@ -30,6 +30,9 @@ namespace YapiStok.Data.Migrations
                     b.Property<bool>("Aktif")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("IptalEdilenId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("KullaniciAdi")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -53,6 +56,9 @@ namespace YapiStok.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IptalEdilenId")
+                        .IsUnique();
 
                     b.HasIndex("MusteriId");
 
@@ -295,7 +301,7 @@ namespace YapiStok.Data.Migrations
 
                     b.Property<string>("Tur")
                         .IsRequired()
-                        .HasMaxLength(13)
+                        .HasMaxLength(21)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("UrunId")
@@ -376,6 +382,19 @@ namespace YapiStok.Data.Migrations
                     b.HasDiscriminator().HasValue("MalGirisi");
                 });
 
+            modelBuilder.Entity("YapiStok.Core.Varliklar.MalGirisiIptali", b =>
+                {
+                    b.HasBaseType("YapiStok.Core.Varliklar.StokHareketi");
+
+                    b.Property<int>("GirisId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasIndex("GirisId")
+                        .IsUnique();
+
+                    b.HasDiscriminator().HasValue("MalGirisiIptali");
+                });
+
             modelBuilder.Entity("YapiStok.Core.Varliklar.SatisCikisi", b =>
                 {
                     b.HasBaseType("YapiStok.Core.Varliklar.StokHareketi");
@@ -443,6 +462,11 @@ namespace YapiStok.Data.Migrations
 
             modelBuilder.Entity("YapiStok.Core.Varliklar.CariHareket", b =>
                 {
+                    b.HasOne("YapiStok.Core.Varliklar.CariHareket", null)
+                        .WithOne()
+                        .HasForeignKey("YapiStok.Core.Varliklar.CariHareket", "IptalEdilenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("YapiStok.Core.Varliklar.Musteri", "Musteri")
                         .WithMany()
                         .HasForeignKey("MusteriId")
@@ -513,6 +537,15 @@ namespace YapiStok.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Kategori");
+                });
+
+            modelBuilder.Entity("YapiStok.Core.Varliklar.MalGirisiIptali", b =>
+                {
+                    b.HasOne("YapiStok.Core.Varliklar.MalGirisi", null)
+                        .WithOne()
+                        .HasForeignKey("YapiStok.Core.Varliklar.MalGirisiIptali", "GirisId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YapiStok.Core.Varliklar.Satis", b =>

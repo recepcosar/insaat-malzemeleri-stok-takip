@@ -19,7 +19,8 @@ public class OzetServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, UrunServisi 
         var bugunkuler = satislar.Where(s => s.Tarih >= bugun).ToList();
 
         decimal tahsilat = isBirimi.Repository<CariHareket>().Sorgu()
-            .Where(h => h.Tur == CariHareketTuru.Tahsilat && h.Tarih >= bugun && h.Tarih < yarin).Sum(h => h.Tutar);
+            .Where(h => (h.Tur == CariHareketTuru.Tahsilat || h.Tur == CariHareketTuru.TahsilatIptali)
+                        && h.Tarih >= bugun && h.Tarih < yarin).Sum(h => h.Tutar);
 
         var gunluk = satislar.GroupBy(s => s.Tarih.Date).ToDictionary(g => g.Key, g => g.Sum(s => s.ToplamTutar));
         var son30 = Enumerable.Range(0, 30).Select(i => ilkGun.AddDays(i))

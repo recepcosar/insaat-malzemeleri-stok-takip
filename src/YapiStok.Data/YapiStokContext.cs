@@ -40,11 +40,16 @@ public class YapiStokContext(DbContextOptions<YapiStokContext> ayarlar) : DbCont
             h.HasIndex(x => new { x.UrunId, x.Tarih });
             h.HasDiscriminator<string>("Tur")
                 .HasValue<MalGirisi>("MalGirisi")
+                .HasValue<MalGirisiIptali>("MalGirisiIptali")
                 .HasValue<SatisCikisi>("SatisCikisi")
                 .HasValue<SatisIptali>("SatisIptali")
                 .HasValue<FireCikisi>("Fire")
                 .HasValue<SayimFarki>("SayimFarki");
         });
+
+        // Bire bir ilişki: bir mal girişinin en fazla bir iptali olabilir, bunu veritabanı da denetler.
+        model.Entity<MalGirisiIptali>().HasOne<MalGirisi>().WithOne()
+            .HasForeignKey<MalGirisiIptali>(x => x.GirisId).OnDelete(DeleteBehavior.Restrict);
 
         model.Entity<Musteri>(m =>
         {
@@ -58,6 +63,7 @@ public class YapiStokContext(DbContextOptions<YapiStokContext> ayarlar) : DbCont
             c.ToTable("CariHareketler");
             c.HasOne(x => x.Musteri).WithMany().HasForeignKey(x => x.MusteriId).OnDelete(DeleteBehavior.Restrict);
             c.HasOne(x => x.Satis).WithMany().HasForeignKey(x => x.SatisId).OnDelete(DeleteBehavior.Restrict);
+            c.HasOne<CariHareket>().WithOne().HasForeignKey<CariHareket>(x => x.IptalEdilenId).OnDelete(DeleteBehavior.Restrict);
         });
 
         model.Entity<Satis>(s =>
