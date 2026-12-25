@@ -110,6 +110,7 @@ public class TahminServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, IReadOnlyL
 
     private static int? KacGunYeter(decimal stok, TahminSonucu tahmin)
     {
+        if (stok <= 0) return 0; // satış geçmişi olmasa da biten ürün "yeter" görünmesin
         decimal kalan = stok;
         for (int gun = 0; gun < tahmin.Beklenen.Count; gun++)
         {

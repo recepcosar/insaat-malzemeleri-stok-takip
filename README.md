@@ -50,7 +50,7 @@ src/YapiStok.Core       Varlıklar, iş kuralları, arayüzler, hata sınıflar�
 src/YapiStok.Data       EF Core, SQLite, repository ve iş birimi
 src/YapiStok.Business   Servisler ve ML.NET tahmini
 src/YapiStok.UI         DevExpress ekranları ve raporlar
-tests/YapiStok.Tests    30 test
+tests/YapiStok.Tests    32 test
 docs/MIMARI.md          Veritabanı (ER) ve sınıf (UML) diyagramları
 ```
 

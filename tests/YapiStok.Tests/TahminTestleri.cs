@@ -1,4 +1,5 @@
 using YapiStok.Business.YapayZeka;
+using YapiStok.Core.Hatalar;
 using YapiStok.Core.Varliklar;
 
 namespace YapiStok.Tests;
@@ -40,6 +41,13 @@ public class TahminTestleri
         Assert.True(o.Ozet.Hazirla().OrnekVeriVar);
     }
 
+    [Fact(DisplayName = "Stoğu biten ürün 0 gün yeter")]
+    public void Biten_urun_sifir_gun_yeter()
+    {
+        using var o = new TestOrtami();
+        Assert.Equal(0, o.Tahmin.Hesapla(o.Cimento(stok: 0)).Oneri.KacGunYeter);
+    }
+
     [Fact(DisplayName = "Kategori önceden açılmışsa örnek veri ikincisini oluşturmaz")]
     public void Ornek_veri_mevcut_kategoriyi_kullanir()
     {
@@ -50,6 +58,20 @@ public class TahminTestleri
         Assert.Equal(7, o.Urunler.Kategoriler().Count);
         var seramik = o.Urunler.Listele().First(u => u.Ad.StartsWith("Yer Seramiği"));
         Assert.Equal(id, o.Urunler.Getir(seramik.Id).KategoriId);
+    }
+
+    [Fact(DisplayName = "Ürün varken örnek veri yüklenir, satış varken yüklenmez")]
+    public void Ornek_veri_satis_varken_yuklenmez()
+    {
+        using var o = new TestOrtami();
+        int id = o.Cimento(stok: 10);
+        Assert.True(o.OrnekVeri.Yuklenebilir());
+        o.OrnekVeri.Yukle();
+
+        Assert.Equal(13, o.Urunler.Listele().Count);
+        Assert.Equal(10, o.Stok.GuncelStok(id)); // kullanıcının ürününe dokunulmadı
+        Assert.False(o.OrnekVeri.Yuklenebilir());
+        Assert.Throws<IsKuraliHatasi>(() => o.OrnekVeri.Yukle());
     }
 
     [Theory(DisplayName = "Örnek veri hangi gün yüklenirse yüklensin sunuma uygun")]

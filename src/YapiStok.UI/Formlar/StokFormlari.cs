@@ -33,8 +33,13 @@ public class MalGirisiFormu : StokIslemFormu
     {
         SatirEkle("Gelen miktar", Miktar);
         SatirEkle("Birim", Birim);
-        SatirEkle("Birim alış fiyatı (KDV hariç)", _maliyet);
+        var fiyat = SatirEkle("Alış fiyatı", _maliyet);
         SatirEkle("Açıklama", _aciklama);
+
+        // Fiyatın torba için mi palet için mi yazılacağı karışmasın diye etiket seçilen birimi söyler.
+        void EtiketiYaz() => fiyat.Text = $"1 {Birim.Text} alış fiyatı (KDV hariç)";
+        Birim.SelectedIndexChanged += (_, _) => EtiketiYaz();
+        EtiketiYaz();
     }
 
     protected override void KaydetIslemi()

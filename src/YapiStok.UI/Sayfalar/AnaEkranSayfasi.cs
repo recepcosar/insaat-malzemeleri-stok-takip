@@ -62,7 +62,7 @@ public class AnaEkranSayfasi : TemelSayfa
         _enCokSatanlar.DataSource = ozet.EnCokSatanlar;
         _uyari.Text = ozet.OrnekVeriVar ? "Bu ekrandaki veriler sunum için üretilmiş ÖRNEK veridir; gerçek bir işletmeye ait değildir." : "";
         _uyari.Visible = ozet.OrnekVeriVar;
-        _ornekVeri.Visible = Uygulama.Oturum.Kullanici.Yonetebilir && Uygulama.Urunler.Listele(pasiflerDahil: true).Count == 0;
+        _ornekVeri.Visible = Uygulama.Oturum.Kullanici.Yonetebilir && Uygulama.OrnekVeri.Yuklenebilir();
     });
 
     private void KartlariCiz(AnaEkranOzeti ozet)
@@ -110,7 +110,7 @@ public class AnaEkranSayfasi : TemelSayfa
 
     private void OrnekVeriYukle()
     {
-        if (!Ekran.Onayla("Boş programa 12 ürün, 5 müşteri ve 1 yıllık UYDURMA satış yüklenecek. Devam edilsin mi?")) return;
+        if (!Ekran.Onayla("12 ürün, 5 müşteri ve 1 yıllık UYDURMA satış eklenecek. Kendi eklediğin ürünler değişmez. Devam edilsin mi?")) return;
         if (Ekran.Dene(() => Uygulama.OrnekVeri.Yukle())) Yenile();
     }
 }

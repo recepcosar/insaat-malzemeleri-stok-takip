@@ -18,14 +18,21 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     /// SonAylardaAzMal: kritik stok uyarısı görülebilsin diye bu ürünlere azar azar mal gelir.</summary>
     private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi, bool SonAylardaAzMal = false);
 
+    /// <summary>Uydurma satışlar gerçek satışlarla karışmasın diye yalnızca hiç satış yokken yüklenir.</summary>
+    public bool Yuklenebilir()
+    {
+        using var isBirimi = Fabrika.Oku();
+        return !isBirimi.Repository<Satis>().Sorgu().Any();
+    }
+
     /// <param name="tohum">Aynı tohum, aynı gün için hep aynı veriyi üretir.</param>
     /// <param name="bugun">Verinin bittiği gün; boşsa bugün.</param>
     public void Yukle(int tohum = 2026, DateTime? bugun = null)
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "örnek veri yükleme");
         using var isBirimi = Fabrika.Yaz();
-        if (isBirimi.Repository<Urun>().Sorgu().Any())
-            throw new IsKuraliHatasi("Örnek veri yalnızca boş programa yüklenebilir.");
+        if (isBirimi.Repository<Satis>().Sorgu().Any())
+            throw new IsKuraliHatasi("Örnek veri yalnızca henüz satış yapılmamış programa yüklenebilir.");
 
         var rastgele = new Random(tohum);
         List<UrunTarifi> tarifler = UrunleriEkle(isBirimi);
@@ -115,7 +122,12 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
             new(new PaketliUrun("XPS Isı Yalıtım Levhası 5 cm", yalitim.Id, 145m, 60, "adet", "paket", 8), 22, 98m, -0.3),
             new(new PaketliUrun("Yıkanmış Kum", agrega.Id, 780m, 20, "m³", "kamyon", 14), 6, 520m, 0.5)
         ];
-        foreach (var t in liste) isBirimi.Repository<Urun>().Ekle(t.Urun);
+        var kayitliAdlar = isBirimi.Repository<Urun>().Sorgu().Select(u => u.Ad).ToHashSet();
+        foreach (var t in liste)
+        {
+            if (kayitliAdlar.Contains(t.Urun.Ad)) throw new IsKuraliHatasi($"\"{t.Urun.Ad}\" ürünü zaten var, örnek veri yüklenmedi.");
+            isBirimi.Repository<Urun>().Ekle(t.Urun);
+        }
         return liste;
     }
 
