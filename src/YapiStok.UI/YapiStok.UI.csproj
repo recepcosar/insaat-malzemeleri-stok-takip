@@ -17,4 +17,8 @@
     <PackageReference Include="DevExpress.Win.Design" Version="26.2.3" />
     <PackageReference Include="DevExpress.Win.Reporting" Version="26.2.3" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <None Update="appsettings.ornek.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
