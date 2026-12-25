@@ -1,4 +1,3 @@
-using DevExpress.XtraReports.UI;
 using YapiStok.Business.Modeller;
 using YapiStok.Core.Yardimcilar;
 using YapiStok.UI.Ortak;
@@ -54,7 +53,7 @@ public class SatislarSayfasi : TemelListeSayfasi<SatisOzeti>
     }
 
     public static void FisGoster(Uygulama uygulama, int satisId)
-        => Ekran.Dene(() => new SatisFisiRaporu(uygulama.Satislar.Getir(satisId)).ShowRibbonPreviewDialog());
+        => Ekran.Dene(() => new SatisFisiRaporu(uygulama.Satislar.Getir(satisId)).Goster());
 }
 
 public class StokHareketleriSayfasi : TemelListeSayfasi<StokHareketiOzeti>

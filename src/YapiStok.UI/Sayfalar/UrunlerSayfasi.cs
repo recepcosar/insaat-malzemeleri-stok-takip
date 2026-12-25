@@ -1,5 +1,4 @@
 using DevExpress.XtraEditors;
-using DevExpress.XtraReports.UI;
 using YapiStok.Business.Modeller;
 using YapiStok.UI.Formlar;
 using YapiStok.UI.Ortak;
@@ -27,7 +26,7 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
         }
         if (kullanici.Yonetebilir) SatirDugmesiEkle("Sil / geri getir", "icon%20builder/actions_trash", SilGeriGetir);
         ExcelDugmesiEkle();
-        DugmeEkle("Rapor", "print/print", () => Ekran.Dene(() => new StokRaporu(uygulama.Urunler.Listele()).ShowRibbonPreviewDialog()));
+        DugmeEkle("Rapor", "print/print", () => Ekran.Dene(() => new StokRaporu(uygulama.Urunler.Listele()).Goster()));
         _pasifler = PasifKutusuEkle();
 
         Gorunum.KolonEkle(nameof(UrunOzeti.Ad), "Ürün", 230);
