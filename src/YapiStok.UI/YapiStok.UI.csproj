@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arayüz katmanı: DevExpress WinForms. DevExpress yalnızca bu projede kullanılır. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <AssemblyName>YapiStok</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\YapiStok.Core\YapiStok.Core.csproj" />
+    <ProjectReference Include="..\YapiStok.Data\YapiStok.Data.csproj" />
+    <ProjectReference Include="..\YapiStok.Business\YapiStok.Business.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExpress.Win.Design" Version="26.2.3" />
+    <PackageReference Include="DevExpress.Win.Reporting" Version="26.2.3" />
+  </ItemGroup>
+</Project>

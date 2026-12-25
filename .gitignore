@@ -1,0 +1,22 @@
+# Derleme çıktıları
+bin/
+obj/
+artifacts/
+TestResults/
+.vs/
+*.user
+*.suo
+
+# Veritabanı ve yedekler repoya ASLA girmez
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+yedekler/
+
+# Yerel ayarlar: bağlantı dizesi, parola, API anahtarı burada durur
+appsettings.json
+appsettings.*.json
+!appsettings.ornek.json
+DevExpress_License.txt
+.env
