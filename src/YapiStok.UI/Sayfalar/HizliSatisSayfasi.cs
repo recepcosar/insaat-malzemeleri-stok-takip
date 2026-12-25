@@ -129,8 +129,18 @@ public class HizliSatisSayfasi : TemelSayfa
     private void SepeteEkle()
     {
         if (_urunGorunum.GetFocusedRow() is not UrunOzeti secilen) return;
-        Ekran.Dene(() => _sepet.Add(new SepetKalemi(Uygulama.Urunler.Getir(secilen.Id), Uygulama.Satislar.FiyatHesapla)));
-        _sepetGorunum.FocusedRowHandle = _sepet.Count - 1;
+        _sepetGorunum.CloseEditor();
+
+        // Aynı ürün tekrar seçilirse yeni satır açılmaz, miktarı artar. Palet ya da m² seçilmiş satıra dokunulmaz.
+        int sira = _sepet.ToList().FindIndex(k => k.Urun.Id == secilen.Id && k.Birim == k.Urun.AnaBirim);
+        if (sira >= 0)
+        {
+            _sepet[sira].Miktar++;
+            _sepet.ResetItem(sira); // ızgaraya ve toplama "bu satır değişti" der
+        }
+        else if (Ekran.Dene(() => _sepet.Add(new SepetKalemi(Uygulama.Urunler.Getir(secilen.Id), Uygulama.Satislar.FiyatHesapla))))
+            sira = _sepet.Count - 1;
+        _sepetGorunum.FocusedRowHandle = sira;
         _arama.Text = "";
     }
 

@@ -16,7 +16,7 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
         var kullanici = uygulama.Oturum.Kullanici;
         if (kullanici.Yonetebilir)
         {
-            DugmeEkle("Yeni", "icon%20builder/actions_add", () => FormAc(new UrunFormu(uygulama)));
+            DugmeEkle("Yeni", "icon%20builder/actions_add", YeniUrun);
             SatirDugmesiEkle("Düzenle", "dashboards/edit", u => FormAc(new UrunFormu(uygulama, u.Id)));
         }
         if (kullanici.StokIsleyebilir)
@@ -25,6 +25,7 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
             SatirDugmesiEkle("Fire", "outlook%20inspired/cancel", u => FormAc(new FireFormu(uygulama, u.Id)));
             SatirDugmesiEkle("Sayım", "content/barcode", u => FormAc(new SayimFormu(uygulama, u.Id)));
         }
+        SatirDugmesiEkle("Stok kartı", "outlook%20inspired/customerprofilereport", u => FormAc(new StokKartiFormu(uygulama, u)));
         if (kullanici.Yonetebilir) SatirDugmesiEkle("Sil / geri getir", "icon%20builder/actions_trash", SilGeriGetir);
         if (kullanici.Yonetebilir) DugmeEkle("Toplu zam", "business%20objects/bo_price_item", () => FormAc(new TopluZamFormu(uygulama)));
         ExcelDugmesiEkle();
@@ -63,6 +64,16 @@ public class UrunlerSayfasi : TemelListeSayfasi<UrunOzeti>
     protected override void CiftTiklandi()
     {
         if (Uygulama.Oturum.Kullanici.Yonetebilir) FormAc(new UrunFormu(Uygulama, Secili!.Id));
+    }
+
+    /// <summary>Yeni ürünün stoğu 0'dır; satılabilmesi için hemen mal girişi yapmayı önerir.</summary>
+    private void YeniUrun()
+    {
+        using var form = new UrunFormu(Uygulama);
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+        Yenile();
+        if (Ekran.Onayla("Ürün kaydedildi ama stoğu henüz 0.\nŞimdi mal girişi yapmak ister misin?"))
+            FormAc(new MalGirisiFormu(Uygulama, form.UrunId));
     }
 
     private void SilGeriGetir(UrunOzeti u)

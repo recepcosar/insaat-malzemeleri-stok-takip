@@ -40,7 +40,8 @@ public class UrunFormu : TemelKartFormu
         _id = id;
         _kategoriler = uygulama.Urunler.Kategoriler();
         _kategori = SecimKutusu(_kategoriler.Select(k => k.Ad));
-        _kategori.Properties.NullValuePrompt = "Tıkla, kategori ekle";
+        _kategori.Properties.NullValuePrompt = _kategoriler.Count > 0 ? "Kategori seç" : "Tıkla, kategori ekle";
+        _kategori.SelectedIndex = -1; // ilk kategori kendiliğinden seçilmesin, ürün yanlış yere gitmesin
         _kategori.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Plus) { ToolTip = "Yeni kategori ekle" });
         _kategori.ButtonClick += (_, e) => { if (e.Button.Kind == ButtonPredefines.Plus) YeniKategori(); };
         _kategori.QueryPopUp += (_, e) =>
@@ -68,6 +69,9 @@ public class UrunFormu : TemelKartFormu
         _tur.SelectedIndexChanged += (_, _) => TurDegisti();
         TurDegisti();
     }
+
+    /// <summary>Yeni ürün kaydedilince aldığı numara.</summary>
+    public int UrunId { get; private set; }
 
     /// <summary>Formdan çıkmadan kategori ekler ve eklenen kategoriyi seçer.</summary>
     private void YeniKategori()
@@ -126,7 +130,7 @@ public class UrunFormu : TemelKartFormu
                 _ => new PaketliUrun(_ad.Text, kategoriId, _fiyat.Value, _kritik.Value, _anaBirim.Text, _paketAdi.Text,
                                      _paketIci.Value, _kdv.Value, _bolunebilir.Checked)
             };
-            _uygulama.Urunler.Ekle(yeni);
+            UrunId = _uygulama.Urunler.Ekle(yeni);
             return;
         }
 
