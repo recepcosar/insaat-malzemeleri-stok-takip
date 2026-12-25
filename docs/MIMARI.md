@@ -97,7 +97,8 @@ classDiagram
         +AnaBirim* string
         #Carpanlar* Dictionary
         +AnaBirimeCevir(miktar, birim) decimal
-        +MaliyetiGuncelle(...) }
+        +MaliyetiGuncelle(...)
+        +ZamYap(yuzde) }
     class PaketliUrun { +decimal PaketIciMiktar }
     class DemirUrun { +decimal CapMm
         +decimal BoyMetre }

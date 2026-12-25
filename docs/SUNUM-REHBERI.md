@@ -10,7 +10,7 @@ Buradaki asıl zorluk ürünlerin farklı ölçülerle satılması: çimento tor
 Bunu kalıtım ve çok biçimlilikle çözdüm. Ayrıca ML.NET ile geçmiş satışlardan önümüzdeki 30 günü tahmin edip
 sipariş öneriyor."
 
-## 2. Canlı demo (yaklaşık 8 dakika)
+## 2. Canlı demo (yaklaşık 10 dakika)
 
 Sunumdan önce: veritabanını sıfırla (programı kapat, çalıştığı yerdeki `Veri` klasörünü sil), patron hesabını oluştur,
 **Örnek veri yükle**'ye bas. Bunu sunum günü yap; örnek veri yüklediğin güne göre üretilir.
@@ -28,8 +28,10 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 | 8 | **Müşteriler** → Ekstre | "Borç, sattığım tutar kadar arttı." |
 | 9 | **Satışlar** → satışı iptal et, neden yaz | "Silinmedi. Üstü çizildi, nedeni yazıldı." |
 | 10 | **Stok hareketleri** | "İptal, artı yönde ters kayıt olarak burada." |
-| 11 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
-| 12 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
+| 11 | **Ürünler ve stok** → **Toplu zam** → Demir, %10. Sonra eski bir demir satışının fişini aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
+| 12 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
+| 13 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
+| 14 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
 
 ## 3. Hangi OOP kavramı nerede?
 
@@ -96,7 +98,11 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 
 **Formları neden tasarımcıyla yapmadın?** Ekranların çoğu ortak bir ata sınıftan türüyor. Generic ve soyut ata sınıflarda tasarımcı çalışmaz; kodla kurunca ortak kısım tek yerde kaldı.
 
-**DevExpress'ten neler kullandın?** GridControl, LayoutControl, AccordionControl, ChartControl, SearchLookUpEdit, SpinEdit, XtraMessageBox ve XtraReports.
+**DevExpress'ten neler kullandın?** GridControl, LayoutControl, AccordionControl, ChartControl (çubuk, çizgi, pasta), skin (tema), SearchLookUpEdit, SpinEdit, XtraMessageBox ve XtraReports.
+
+**Tema nasıl çalışıyor?** [Temalar.cs](../src/YapiStok.UI/Ortak/Temalar.cs) içinde bir `Dictionary<string, Action>` var: adın karşısında çalışacak metot duruyor. Seçim `appsettings.json` dosyasına yazılıyor, program aynı temayla açılıyor.
+
+**Toplu zamda yarıda hata olursa?** Bütün fiyatlar bellekte değişir, `Kaydet()` hepsini tek seferde yazar. Yarısı zamlı yarısı zamsız kalmaz.
 
 **Raporda neden İngilizce kırmızı yazı var?** DevExpress'in değerlendirme sürümü uyarısı.
 
@@ -106,7 +112,7 @@ Satış yapmadan **önce** yükle: programda satış varsa düğme görünmez.
 
 Bu üç işi kendin yaz ve kendi commit'in olarak at. Kodu anlamanın en hızlı yolu bu; canlı değişiklik istenirse de hazır olursun.
 
-1. **Isınma (5 dk):** [UrunlerSayfasi.cs](../src/YapiStok.UI/Sayfalar/UrunlerSayfasi.cs) içinde kritik ürünlerin rengini değiştir (`Color.Firebrick`).
+1. **Isınma (5 dk):** [KartSayfalari.cs](../src/YapiStok.UI/Sayfalar/KartSayfalari.cs) içindeki `KategorilerSayfasi` kurucusuna `ExcelDugmesiEkle();` satırını ekle. Düğmenin kodu ata sınıfta hazır, sen yalnızca çağırıyorsun: kalıtım budur. İstersen [Temalar.cs](../src/YapiStok.UI/Ortak/Temalar.cs) sözlüğüne kendi temanı da ekle.
 2. **Yeni ödeme kuralı (15 dk):** [SatisServisi.cs](../src/YapiStok.Business/Servisler/SatisServisi.cs) içinde veresiye satışa en az tutar koy (örneğin 500 ₺ altı veresiye olmasın, `IsKuraliHatasi` fırlat). Sonra bir test yaz.
 3. **Yeni tahmin motoru (30 dk):** `ITahminMotoru` uygulayan `GecenHaftaTahminMotoru` yaz: son 7 günü tekrar etsin. [Uygulama.cs](../src/YapiStok.UI/Uygulama.cs) içindeki motor listesine ekle. Ekranda üçüncü motor olarak geri teste girdiğini göreceksin; `TahminServisi`'ne hiç dokunmadın. Interface'in ne işe yaradığının en iyi kanıtı bu.
 
