@@ -30,7 +30,7 @@ public class SatislarSayfasi : TemelListeSayfasi<SatisOzeti>
         Gorunum.RowStyle += (_, e) =>
         {
             if (Gorunum.GetRow(e.RowHandle) is not SatisOzeti { Durum: Iptal }) return;
-            e.Appearance.ForeColor = Color.Gray;
+            e.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.DisabledText;
             e.Appearance.FontStyleDelta = FontStyle.Strikeout;
         };
     }

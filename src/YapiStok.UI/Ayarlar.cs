@@ -1,4 +1,7 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
+using YapiStok.UI.Ortak;
 
 namespace YapiStok.UI;
 
@@ -8,15 +11,19 @@ namespace YapiStok.UI;
 /// </summary>
 public class Ayarlar
 {
+    private static readonly string Dosya = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+    private static readonly JsonSerializerOptions Yazim = new() { WriteIndented = true, Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };
+
     public string VeritabaniDosyasi { get; init; } = "Veri/yapistok.db";
+    public string Tema { get; set; } = Temalar.Varsayilan;
 
     public static Ayarlar Oku()
     {
-        string klasor = AppContext.BaseDirectory;
-        string dosya = Path.Combine(klasor, "appsettings.json");
-        if (!File.Exists(dosya)) File.Copy(Path.Combine(klasor, "appsettings.ornek.json"), dosya);
-        return JsonSerializer.Deserialize<Ayarlar>(File.ReadAllText(dosya)) ?? new Ayarlar();
+        if (!File.Exists(Dosya)) File.Copy(Path.Combine(AppContext.BaseDirectory, "appsettings.ornek.json"), Dosya);
+        return JsonSerializer.Deserialize<Ayarlar>(File.ReadAllText(Dosya)) ?? new Ayarlar();
     }
+
+    public void Kaydet() => File.WriteAllText(Dosya, JsonSerializer.Serialize(this, Yazim));
 
     /// <summary>Veritabanının tam yolu. Klasör yoksa oluşturulur.</summary>
     public string VeritabaniYolu()

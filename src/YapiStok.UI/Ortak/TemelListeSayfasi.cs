@@ -13,7 +13,8 @@ namespace YapiStok.UI.Ortak;
 /// <typeparam name="T">Listede gösterilen satır türü.</typeparam>
 public abstract class TemelListeSayfasi<T> : TemelSayfa where T : class
 {
-    private readonly FlowLayoutPanel _dugmeler = new() { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    /// <summary>Düğme çubuğu. Pencere daralınca sığmayan düğmeler alt satıra geçer.</summary>
+    private readonly FlowLayoutPanel _dugmeler = new() { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly TextEdit _arama = new() { Width = Ekran.Px(260), Margin = new Padding(0, Ekran.Px(4), Ekran.Px(8), Ekran.Px(8)) };
     private readonly LabelControl _altBilgi = Ekran.Etiket("");
     private List<T> _veri = [];
@@ -24,11 +25,9 @@ public abstract class TemelListeSayfasi<T> : TemelSayfa where T : class
         _altBilgi.Dock = DockStyle.Bottom;
         _altBilgi.Padding = new Padding(Ekran.Px(4), Ekran.Px(8), 0, 0);
 
-        var ust = new PanelControl { Dock = DockStyle.Top, AutoSize = true, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
-        ust.Controls.Add(_dugmeler);
         Controls.Add(Kontrol);
         Controls.Add(_altBilgi);
-        Controls.Add(ust);
+        Controls.Add(_dugmeler);
 
         _arama.Properties.NullValuePrompt = "Ara… (cimento yazman yeterli)";
         _arama.EditValueChanged += (_, _) => Filtrele();
@@ -66,7 +65,7 @@ public abstract class TemelListeSayfasi<T> : TemelSayfa where T : class
     /// <summary>"Pasifleri göster" kutusu: silinen (pasife alınan) kayıtları da listeler.</summary>
     protected CheckEdit PasifKutusuEkle()
     {
-        var kutu = new CheckEdit { Text = "Pasifleri göster", Width = Ekran.Px(170), Margin = new Padding(0, Ekran.Px(8), 0, 0) };
+        var kutu = new CheckEdit { Text = "Pasifleri göster", Width = Ekran.Px(170), Margin = new Padding(0, Ekran.Px(8), 0, Ekran.Px(8)) };
         kutu.CheckedChanged += (_, _) => Yenile();
         KontrolEkle(kutu);
         return kutu;

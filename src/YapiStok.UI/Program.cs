@@ -1,5 +1,4 @@
 using System.Globalization;
-using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using YapiStok.UI.Formlar;
 using YapiStok.UI.Ortak;
@@ -20,7 +19,9 @@ internal static class Program
 
         try
         {
-            Calistir(new Uygulama(Ayarlar.Oku().VeritabaniYolu()));
+            var ayarlar = Ayarlar.Oku();
+            Temalar.Uygula(ayarlar.Tema);
+            Calistir(new Uygulama(ayarlar.VeritabaniYolu()));
         }
         catch (Exception hata)
         {
@@ -35,7 +36,7 @@ internal static class Program
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = turkce;
 
         WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 10.5f);
-        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        Temalar.Uygula(Temalar.Varsayilan);
         Turkce.Uygula();
     }
 

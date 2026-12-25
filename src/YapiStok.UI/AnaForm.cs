@@ -29,19 +29,39 @@ public class AnaForm : XtraForm
         WindowState = FormWindowState.Maximized;
         StartPosition = FormStartPosition.CenterScreen;
 
-        _baslik.Dock = DockStyle.Top;
-        _baslik.Padding = new Padding(0, 0, 0, Ekran.Px(12));
+        _baslik.Dock = DockStyle.Fill;
+        var ust = new PanelControl { Dock = DockStyle.Top, Height = Ekran.Px(48), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
+        ust.Controls.Add(_baslik);
+        ust.Controls.Add(TemaKutusu());
         var sag = new PanelControl
         {
             Dock = DockStyle.Fill, Padding = new Padding(Ekran.Px(20), Ekran.Px(14), Ekran.Px(20), Ekran.Px(12)),
             BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder
         };
         sag.Controls.Add(_sayfaAlani);
-        sag.Controls.Add(_baslik);
+        sag.Controls.Add(ust);
 
         MenuyuKur(kullanici);
         Controls.Add(sag);
         Controls.Add(_menu);
+    }
+
+    /// <summary>Sağ üstteki tema seçimi. Seçilen tema hemen uygulanır ve ayar dosyasına yazılır.</summary>
+    private static ComboBoxEdit TemaKutusu()
+    {
+        var ayarlar = Ayarlar.Oku();
+        var kutu = new ComboBoxEdit { Dock = DockStyle.Right, Width = Ekran.Px(150), ToolTip = "Programın görünümü" };
+        kutu.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+        kutu.Properties.Items.AddRange(Temalar.Adlar.ToArray());
+        kutu.CustomDisplayText += (_, e) => e.DisplayText = $"Tema: {e.Value}";
+        kutu.EditValue = ayarlar.Tema;
+        kutu.SelectedIndexChanged += (_, _) => Ekran.Dene(() =>
+        {
+            ayarlar.Tema = (string)kutu.EditValue;
+            Temalar.Uygula(ayarlar.Tema);
+            ayarlar.Kaydet();
+        });
+        return kutu;
     }
 
     private List<MenuOgesi> MenuOgeleri() =>
