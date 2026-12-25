@@ -1,0 +1,119 @@
+# Sunum rehberi
+
+Bu dosya sunuma hazırlanman için. Cümleleri ezberleme; ilgili dosyayı açıp kodu görerek oku.
+
+## 1. Projeyi 30 saniyede anlat
+
+"Yapı malzemesi satan bir işletmenin stok, satış ve veresiye takibini yapan bir program yazdım.
+Buradaki asıl zorluk ürünlerin farklı ölçülerle satılması: çimento torbayla, demir kiloyla, seramik kutuyla.
+Bunu kalıtım ve çok biçimlilikle çözdüm. Ayrıca ML.NET ile geçmiş satışlardan önümüzdeki 30 günü tahmin edip
+sipariş öneriyor."
+
+## 2. Canlı demo (yaklaşık 8 dakika)
+
+Sunumdan önce: veritabanını sıfırla (programı kapat, çalıştığı yerdeki `Veri` klasörünü sil), patron hesabını oluştur,
+**Örnek veri yükle**'ye bas. Bunu sunum günü yap; örnek veri yüklediğin güne göre üretilir.
+
+| # | Yap | Söyle |
+|---|---|---|
+| 1 | Ana ekranı göster | "Veriler örnektir. Kritik stoğa düşen ürünler sağda." |
+| 2 | **Ürünler ve stok** → aramaya `cimento` yaz | "Türkçe karakter yazmadan da buluyor. Stok üç birimle gösteriliyor." |
+| 3 | **Hızlı satış** → `portland` yaz, Enter → birimi `palet` yap | "1 palet = 40 torba; stoktan 40 torba düşecek." |
+| 4 | `yer ser` yaz, Enter → birim `m²`, miktar `20` | "Kutu bölünmez: 20 m² için 14 kutu satılıyor. Burada override var." |
+| 5 | Miktara `0` yaz | "Hatalı girişi hücreden çıkmadan yakalıyor." 20'ye geri al. |
+| 6 | **Veresiye** seç, müşteri seçmeden tamamla | "Müşteri seçmelisin diyor; sepet kaybolmuyor." |
+| 7 | `Örnek İnşaat` seç, tamamla, fişi aç | "Rapor XtraReports ile. PDF'e çevrilebilir." |
+| 8 | **Müşteriler** → Ekstre | "Borç, sattığım tutar kadar arttı." |
+| 9 | **Satışlar** → satışı iptal et, neden yaz | "Silinmedi. Üstü çizildi, nedeni yazıldı." |
+| 10 | **Stok hareketleri** | "İptal, artı yönde ters kayıt olarak burada." |
+| 11 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
+| 12 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
+
+## 3. Hangi OOP kavramı nerede?
+
+| Kavram | Dosya | Nasıl anlatırsın |
+|---|---|---|
+| **Kapsülleme** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs), [Satis.cs](../src/YapiStok.Core/Varliklar/Satis.cs) | Fiyat eksi olamaz, çünkü `set` içinde kontrol var. `OrtalamaMaliyet` `private set`. Satış satırları dışarıya salt okunur verilir. |
+| **Kalıtım** | [DemirUrun.cs](../src/YapiStok.Core/Varliklar/DemirUrun.cs) | Ad, fiyat, KDV gibi ortak alanlar `Urun`'da. Demir yalnızca çap ve boyu ekler. |
+| **Soyut sınıf** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) | "Ürün" diye bir şey satılmaz; çimento, demir satılır. O yüzden `new Urun()` yazılamaz. |
+| **Çok biçimlilik** | [SeramikUrun.cs](../src/YapiStok.Core/Varliklar/SeramikUrun.cs) | `AnaBirimeCevir` tek çağrı; demirde kiloya, seramikte tam kutuya çevirir. Satış kodunda `if (demir ise)` yok. |
+| **Interface** | [ITahminMotoru.cs](../src/YapiStok.Core/Arayuzler/ITahminMotoru.cs) | ML.NET ve basit ortalama aynı sözleşmeyi uygular; servis hangisi olduğunu bilmez. |
+| **Generic** | [Repository.cs](../src/YapiStok.Data/Depolar/Repository.cs), [TemelListeSayfasi.cs](../src/YapiStok.UI/Ortak/TemelListeSayfasi.cs) | Tek `Repository<T>` bütün tablolara yeter. Arama ve Excel bir kez yazıldı. |
+| **Koleksiyonlar** | [SatisServisi.cs](../src/YapiStok.Business/Servisler/SatisServisi.cs) | Sepet `List`, kalan stok `Dictionary` (ürün → miktar). |
+| **Hata yönetimi** | [IsKuraliHatasi.cs](../src/YapiStok.Core/Hatalar/IsKuraliHatasi.cs), [Ekran.cs](../src/YapiStok.UI/Ortak/Ekran.cs) | Kendi hata sınıflarım var. Kural hatası uyarı, beklenmeyen hata ayrı gösterilir ve günlüğe yazılır. |
+| **Katmanlı yapı** | [MIMARI.md](MIMARI.md) | Formda SQL veya iş kuralı yok. Her katmanın tek görevi var. |
+
+**Hocaya gösterilecek en iyi yer:** `SatisServisi.SatisYap`. "SATIŞI TAMAMLA"ya basınca sırayla şunlar olur:
+
+1. Form, sepeti servise verir.
+2. Servis yetkiyi kontrol eder ve transaction başlatır.
+3. Her ürün miktarını kendi yöntemiyle ana birime çevirir (çok biçimlilik).
+4. Stok yetmiyorsa `YetersizStokHatasi` fırlar.
+5. Stok çıkışları, veresiyeyse borç ve fiş eklenir.
+6. `Kaydet()` hepsini birden yazar. Arada hata çıkarsa hiçbiri yazılmaz.
+
+## 4. Yapay zekâ
+
+- **Ne yapıyor?** Ürünün son bir yıldaki günlük satışına bakıp önümüzdeki 30 günü tahmin ediyor. Öneri = beklenen satış + kritik stok − eldeki stok.
+- **Hangi algoritma?** ML.NET'in SSA yöntemi. Satış geçmişini eğilim, tekrar eden düzen ve gürültü olarak ayırıyor; ilk ikisini ileri taşıyor.
+- **Doğru mu, nereden biliyorsun?** Geri testle: son 30 günü modelden saklıyorum, tahmin ettirip gerçekle karşılaştırıyorum. Aynı şeyi basit ortalamaya da yaptırıyorum; hangisi az saptıysa o kullanılıyor.
+- **Sonuç ne?** 25 Aralık'ta üretilen örnek veride 12 ürünün 9'unda ML.NET daha iyiydi; sapma üründen ürüne %3 ile %50 arasında değişti. Sunum günü rakamlar değişir, ekrandakini söyle.
+- **Sınırı ne?** Veri uydurma ve haftalık düzeni ben koydum; bu sonuç gerçek işletmede aynı başarıyı kanıtlamaz. Ayrıca stok bittiği günlerde satış 0 görünür, model talebi düşük sanabilir.
+
+## 5. Hocanın sorabilecekleri
+
+**Neden soyut sınıf, neden interface değil?** `Urun`'da ortak kod ve alan var (ad, fiyat, maliyet hesabı); bunu soyut sınıf taşır. `ITahminMotoru`'nda ortak kod yok, yalnızca "şunu yapabilmelisin" sözleşmesi var.
+
+**`virtual` ile `abstract` farkı?** `abstract` metodun gövdesi yoktur, alt sınıf yazmak zorundadır (`TurAdi`). `virtual` metodun gövdesi vardır, isteyen değiştirir (`AnaBirimeCevir`; yalnızca seramik değiştirdi).
+
+**`override` içinde `base` ne işe yarıyor?** Seramik önce ata sınıfın hesabını kullanıyor, sonra yukarı yuvarlıyor. Aynı kodu iki kez yazmıyorum.
+
+**Stok neden tabloda bir sütun değil?** Yalnızca sayı tutsam neden değiştiği bilinmezdi. Hareketleri tutunca kim, ne zaman, neden sorularının cevabı kalıyor. Bedeli her seferinde toplama yapmak; bu boyutta fark edilmiyor.
+
+**Transaction nedir, neden var?** Birlikte olması gereken işlemlerin ya hepsi ya hiçbiri yazılır. Fiş yazılıp stok düşmeden elektrik gitse kayıt bozulurdu.
+
+**İki kişi aynı anda son ürünü satarsa?** Transaction yazma kilidini en başta alıyor, ikinci satış bekliyor ve güncel stoğu görüyor. Bunun testi var: 10 torbayı 8 iş aynı anda 3'er 3'er satmaya çalışıyor, yalnızca 3'ü başarıyor.
+
+**Neden SQLite?** Tek dosya, kurulum istemiyor, tek bilgisayar için yeterli. EF Core kullandığım için başka veritabanına geçişte asıl değişiklik `Data` katmanında olur; migration'ların yeniden üretilmesi gerekir.
+
+**EF Core ne yapıyor?** Sınıflarla tablolar arasında çeviri yapıyor (ORM). LINQ yazıyorum, SQL'e çeviriyor. Tabloları da sınıflardan üretiyor; buna Code First ve migration deniyor.
+
+**Kalıtımı tabloya nasıl koydun?** Table Per Hierarchy: demir, seramik ve paketli ürün tek tabloda, `Tur` sütunu hangisi olduğunu söylüyor. Bedeli bazı sütunların boş kalması.
+
+**Repository neden var?** Servisler EF Core'u tanımıyor, yalnızca arayüzü biliyor.
+
+**Şifreler nasıl saklanıyor?** Kendisi saklanmıyor. PBKDF2 ile geri çevrilemeyen özet tutuluyor; rastgele tuz sayesinde aynı şifrenin özeti bile farklı çıkıyor.
+
+**Neden `double` değil `decimal`?** `double` ikilik sistemde tutulduğu için 0,1 gibi sayıları tam saklayamaz, para hesabında kuruş kayar.
+
+**Zam yapınca eski satışlar değişir mi?** Hayır. Fiyat ve maliyet satış anında satıra kopyalanıyor.
+
+**Demirin boyunu nasıl hesapladın?** Metre ağırlığı = çap² ÷ 162. Ø12 için 12 metrelik boy yaklaşık 10,67 kg; 20 ton 1.875 boy eder.
+
+**Formları neden tasarımcıyla yapmadın?** Ekranların çoğu ortak bir ata sınıftan türüyor. Generic ve soyut ata sınıflarda tasarımcı çalışmaz; kodla kurunca ortak kısım tek yerde kaldı.
+
+**DevExpress'ten neler kullandın?** GridControl, LayoutControl, AccordionControl, ChartControl, SearchLookUpEdit, SpinEdit, XtraMessageBox ve XtraReports.
+
+**Raporda neden İngilizce kırmızı yazı var?** DevExpress'in değerlendirme sürümü uyarısı.
+
+**Bu kodu sen mi yazdın?** Doğruyu söyle: "Claude Code'dan yardım aldım, föyde istendiği için raporda ve commit'lerde belirttim. İstediğiniz sınıfı açıp anlatabilirim." Bunu rahat söyleyebilmenin yolu 6. başlık.
+
+## 6. Sunumdan önce kendin yap
+
+Bu üç işi kendin yaz ve kendi commit'in olarak at. Kodu anlamanın en hızlı yolu bu; canlı değişiklik istenirse de hazır olursun.
+
+1. **Isınma (5 dk):** [UrunlerSayfasi.cs](../src/YapiStok.UI/Sayfalar/UrunlerSayfasi.cs) içinde kritik ürünlerin rengini değiştir (`Color.Firebrick`).
+2. **Yeni ödeme kuralı (15 dk):** [SatisServisi.cs](../src/YapiStok.Business/Servisler/SatisServisi.cs) içinde veresiye satışa en az tutar koy (örneğin 500 ₺ altı veresiye olmasın, `IsKuraliHatasi` fırlat). Sonra bir test yaz.
+3. **Yeni tahmin motoru (30 dk):** `ITahminMotoru` uygulayan `GecenHaftaTahminMotoru` yaz: son 7 günü tekrar etsin. [Uygulama.cs](../src/YapiStok.UI/Uygulama.cs) içindeki motor listesine ekle. Ekranda üçüncü motor olarak geri teste girdiğini göreceksin; `TahminServisi`'ne hiç dokunmadın. Interface'in ne işe yaradığının en iyi kanıtı bu.
+
+## 7. Raporda (8 başlık) neyi nereden alırsın?
+
+| Başlık | Kaynak |
+|---|---|
+| Kapak; özet ve amaç | Sen yaz (1. başlık başlangıç olabilir) |
+| Teknolojiler | [README](../README.md) |
+| Veritabanı tasarımı | [MIMARI.md](MIMARI.md), ER diyagramı |
+| Sınıf yapısı ve OOP | [MIMARI.md](MIMARI.md) UML diyagramları ve bu dosyanın 3. başlığı |
+| Ekran görüntüleri | [ekranlar](ekranlar) klasörü ya da kendi aldıkların |
+| Zorluklar ve çözümler | Sen yaz. Gerçekten yaşananlar: SQLite'ın desteklemediği sorgu, uzun klasör yolu, raporun üç sayfaya taşması |
+| Sonuç, depo linki, kaynaklar, yapay zekâ kullanımı | Sen yaz |
