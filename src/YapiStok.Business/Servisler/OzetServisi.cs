@@ -25,10 +25,14 @@ public class OzetServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, UrunServisi 
         var son30 = Enumerable.Range(0, 30).Select(i => ilkGun.AddDays(i))
             .Select(gun => new GunlukTutar(gun, gunluk.GetValueOrDefault(gun))).ToList();
 
-        var adlar = isBirimi.Repository<Urun>().Sorgu().ToDictionary(u => u.Id, u => u.Ad);
-        var enCok = satislar.SelectMany(s => s.Satirlar).GroupBy(x => x.UrunId)
-            .Select(g => new EnCokSatan(adlar[g.Key], g.Sum(x => x.Tutar)))
+        var tumUrunler = isBirimi.Repository<Urun>().Sorgu(u => u.Kategori).ToDictionary(u => u.Id);
+        var satirlar = satislar.SelectMany(s => s.Satirlar).ToList();
+        var enCok = satirlar.GroupBy(x => x.UrunId)
+            .Select(g => new EnCokSatan(tumUrunler[g.Key].Ad, g.Sum(x => x.Tutar)))
             .OrderByDescending(x => x.Tutar).Take(5).ToList();
+        var kategoriler = satirlar.GroupBy(x => tumUrunler[x.UrunId].Kategori!.Ad)
+            .Select(g => new KategoriSatisi(g.Key, g.Sum(x => x.Tutar)))
+            .OrderByDescending(x => x.Tutar).ToList();
 
         return new AnaEkranOzeti(
             bugunkuler.Sum(s => s.ToplamTutar), bugunkuler.Count,
@@ -36,7 +40,7 @@ public class OzetServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, UrunServisi 
             isBirimi.Repository<CariHareket>().Sorgu().Sum(h => h.Tutar),
             Oturum.Kullanici.MaliyetGorebilir ? urunListesi.Sum(u => u.StokDegeri ?? 0) : null,
             urunListesi.Where(u => u.Kritik).OrderBy(u => u.Stok).ToList(),
-            son30, enCok,
+            son30, enCok, kategoriler,
             isBirimi.Repository<Satis>().Sorgu().Any(s => s.FisNo.StartsWith(OrnekVeriServisi.FisOnEki)));
     }
 }

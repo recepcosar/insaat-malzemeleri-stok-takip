@@ -38,7 +38,9 @@ public class TahminTestleri
         Assert.Equal(tahmin.GeriTestler.MinBy(g => g.Sapma)!.Motor, tahmin.Oneri.Yontem);
         Assert.Equal(30, tahmin.Gelecek.Count);
         Assert.All(o.Tahmin.Oneriler(), x => Assert.True(x.OnerilenSiparis >= 0));
-        Assert.True(o.Ozet.Hazirla().OrnekVeriVar);
+        var ozet = o.Ozet.Hazirla();
+        Assert.True(ozet.OrnekVeriVar);
+        Assert.Equal(ozet.Son30Gun.Sum(g => g.Tutar), ozet.KategoriSatislari.Sum(k => k.Tutar)); // iki grafik aynı toplamı gösterir
     }
 
     [Fact(DisplayName = "Stoğu biten ürün 0 gün yeter")]

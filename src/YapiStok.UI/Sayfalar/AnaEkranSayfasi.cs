@@ -1,3 +1,4 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
@@ -12,13 +13,17 @@ public class AnaEkranSayfasi : TemelSayfa
     private readonly LabelControl _uyari = Ekran.Etiket("");
     private readonly SimpleButton _ornekVeri;
     private readonly ChartControl _grafik = new() { Dock = DockStyle.Fill };
+    private readonly ChartControl _pasta = new() { Dock = DockStyle.Fill };
     private readonly GridControl _kritikler;
     private readonly GridControl _enCokSatanlar;
+
+    /// <summary>Hem açık hem koyu zeminde birbirinden ayrılan, renk körlüğüne uygun 6 renk.</summary>
+    private static readonly string[] PastaRenkleri = ["#338CED", "#E76624", "#00A888", "#D28E05", "#E24D8B", "#0AAC23"];
 
     public AnaEkranSayfasi(Uygulama uygulama) : base(uygulama, "Ana ekran")
     {
         _uyari.Dock = DockStyle.Top;
-        _uyari.Appearance.ForeColor = Color.DarkOrange;
+        _uyari.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
         _uyari.Padding = new Padding(0, 0, 0, Ekran.Px(8));
 
         _ornekVeri = Ekran.Dugme("Örnek veri yükle (sunum için uydurma 1 yıllık veri)", "chart/chart", OrnekVeriYukle);
@@ -36,13 +41,16 @@ public class AnaEkranSayfasi : TemelSayfa
         g2.KolonEkle(nameof(EnCokSatan.Urun), "Son 30 günde en çok satanlar", 200);
         g2.KolonEkle(nameof(EnCokSatan.Tutar), "Tutar", 110, Ekran.ParaBicimi);
 
+        _pasta.PaletteRepository.Add("Pasta", new Palette("Pasta", PastaRenkleri.Select(r => new PaletteEntry(ColorTranslator.FromHtml(r))).ToArray()));
+        _pasta.PaletteName = "Pasta";
+
         var alt = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
         alt.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
         alt.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
         alt.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         alt.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         alt.Controls.Add(_grafik, 0, 0);
-        alt.SetRowSpan(_grafik, 2);
+        alt.Controls.Add(_pasta, 0, 1);
         alt.Controls.Add(_kritikler, 1, 0);
         alt.Controls.Add(_enCokSatanlar, 1, 1);
 
@@ -58,6 +66,7 @@ public class AnaEkranSayfasi : TemelSayfa
 
         KartlariCiz(ozet);
         GrafigiCiz(ozet.Son30Gun);
+        PastayiCiz(ozet.KategoriSatislari);
         _kritikler.DataSource = ozet.KritikUrunler;
         _enCokSatanlar.DataSource = ozet.EnCokSatanlar;
         _uyari.Text = ozet.OrnekVeriVar ? "Bu ekrandaki veriler sunum için üretilmiş ÖRNEK veridir; gerçek bir işletmeye ait değildir." : "";
@@ -94,9 +103,7 @@ public class AnaEkranSayfasi : TemelSayfa
 
     private void GrafigiCiz(IReadOnlyList<GunlukTutar> gunler)
     {
-        _grafik.Series.Clear();
-        _grafik.Titles.Clear();
-        _grafik.Titles.Add(new ChartTitle { Text = "Son 30 gün satış (₺)", DXFont = new DevExpress.Drawing.DXFont("Segoe UI", 12) });
+        BaslikYaz(_grafik, "Son 30 gün satış (₺)");
         var seri = new Series("Satış", ViewType.Bar);
         foreach (var gun in gunler) seri.Points.Add(new SeriesPoint(gun.Gun, (double)gun.Tutar));
         _grafik.Series.Add(seri);
@@ -106,6 +113,32 @@ public class AnaEkranSayfasi : TemelSayfa
             d.AxisX.Label.TextPattern = "{A:dd.MM}";
             d.AxisY.Label.TextPattern = "{V:#,##0}";
         }
+    }
+
+    /// <summary>Satışın kategorilere dağılımı. Dilimler okunabilsin diye ilk 5 kategori ayrı, kalanlar "Diğer".</summary>
+    private void PastayiCiz(IReadOnlyList<KategoriSatisi> kategoriler)
+    {
+        BaslikYaz(_pasta, "Kategorilere göre satış (son 30 gün)");
+        var seri = new Series("Kategori", ViewType.Pie);
+        foreach (var k in kategoriler) seri.Points.Add(new SeriesPoint(k.Kategori, (double)k.Tutar));
+
+        seri.TopNOptions.Enabled = true;
+        seri.TopNOptions.Mode = TopNMode.Count;
+        seri.TopNOptions.Count = 5;
+        seri.TopNOptions.OthersArgument = "Diğer";
+        seri.Label.TextPattern = "{A} {VP:P0}";
+        ((PieSeriesLabel)seri.Label).Position = PieSeriesLabelPosition.TwoColumns;
+        seri.ToolTipPointPattern = "{A}: {V:#,##0.00} ₺";
+        _pasta.ToolTipEnabled = DevExpress.Utils.DefaultBoolean.True;
+        _pasta.Series.Add(seri);
+        _pasta.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False; // ad ve yüzde dilimin yanında yazıyor
+    }
+
+    private static void BaslikYaz(ChartControl grafik, string baslik)
+    {
+        grafik.Series.Clear();
+        grafik.Titles.Clear();
+        grafik.Titles.Add(new ChartTitle { Text = baslik, DXFont = new DevExpress.Drawing.DXFont("Segoe UI", 12) });
     }
 
     private void OrnekVeriYukle()

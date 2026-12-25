@@ -28,9 +28,11 @@ public record GunlukTutar(DateTime Gun, decimal Tutar);
 
 public record EnCokSatan(string Urun, decimal Tutar);
 
+public record KategoriSatisi(string Kategori, decimal Tutar);
+
 public record AnaEkranOzeti(decimal BugunkuSatis, int BugunkuFis, decimal BugunkuTahsilat, decimal ToplamAlacak, decimal? StokDegeri,
                             IReadOnlyList<UrunOzeti> KritikUrunler, IReadOnlyList<GunlukTutar> Son30Gun,
-                            IReadOnlyList<EnCokSatan> EnCokSatanlar, bool OrnekVeriVar);
+                            IReadOnlyList<EnCokSatan> EnCokSatanlar, IReadOnlyList<KategoriSatisi> KategoriSatislari, bool OrnekVeriVar);
 
 public static class EnumMetinleri
 {
