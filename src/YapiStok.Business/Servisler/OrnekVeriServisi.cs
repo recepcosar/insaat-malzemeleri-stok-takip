@@ -120,7 +120,7 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
             new(new PaketliUrun("Briket 20'lik", duvar.Id, 24m, 500, "adet", "palet", 90), 95, 16m, 0.6, SonAylardaAzMal: true),
             new(new PaketliUrun("İç Cephe Boyası 15 L", boya.Id, 1850m, 15, "kova", "koli", 2), 3, 1290m, 0.3, SonAylardaAzMal: true),
             new(new PaketliUrun("XPS Isı Yalıtım Levhası 5 cm", yalitim.Id, 145m, 60, "adet", "paket", 8), 22, 98m, -0.3),
-            new(new PaketliUrun("Yıkanmış Kum", agrega.Id, 780m, 20, "m³", "kamyon", 14), 6, 520m, 0.5)
+            new(new PaketliUrun("Yıkanmış Kum", agrega.Id, 780m, 20, "m³", "kamyon", 14, bolunebilir: true), 6, 520m, 0.5)
         ];
         var kayitliAdlar = isBirimi.Repository<Urun>().Sorgu().Select(u => u.Ad).ToHashSet();
         foreach (var t in liste)

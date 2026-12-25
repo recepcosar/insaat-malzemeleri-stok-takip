@@ -73,6 +73,7 @@ public class YapiStokContext(DbContextOptions<YapiStokContext> ayarlar) : DbCont
         model.Entity<SatisSatiri>(s =>
         {
             s.ToTable("SatisSatirlari");
+            s.Property(x => x.UrunAdi).HasMaxLength(120);
             s.HasOne(x => x.Urun).WithMany().HasForeignKey(x => x.UrunId).OnDelete(DeleteBehavior.Restrict);
         });
 

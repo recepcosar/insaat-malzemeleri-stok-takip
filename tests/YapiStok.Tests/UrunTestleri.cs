@@ -36,6 +36,17 @@ public class UrunTestleri
             Assert.Equal(beklenen, urun.AnaBirimeCevir(2, birim));
     }
 
+    [Fact(DisplayName = "Çimento yarım satılmaz, kum küsuratlı satılır")]
+    public void Yarim_birim()
+    {
+        var cimento = new PaketliUrun("Çimento", 1, 285, 0, "torba", "palet", 40);
+        Assert.Throws<DogrulamaHatasi>(() => cimento.AnaBirimeCevir(1.5m, "torba"));
+        Assert.Equal(20m, cimento.AnaBirimeCevir(0.5m, "palet")); // yarım palet = 20 tam torba
+
+        var kum = new PaketliUrun("Kum", 1, 780, 0, "m³", "kamyon", 14, bolunebilir: true);
+        Assert.Equal(1.5m, kum.AnaBirimeCevir(1.5m, "m³"));
+    }
+
     [Fact(DisplayName = "Ağırlıklı ortalama maliyet: 100×200 + 300×240 → 230")]
     public void Agirlikli_ortalama_maliyet()
     {

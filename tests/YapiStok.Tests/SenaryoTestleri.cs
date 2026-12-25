@@ -72,6 +72,40 @@ public class SenaryoTestleri
         Assert.Equal(3_078m, o.Satislar.Getir(yeni).ToplamTutar);
     }
 
+    [Fact(DisplayName = "Ürünün adı değişse de eski fişte eski adı kalır")]
+    public void Eski_fiste_eski_ad()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(100);
+        int satis = o.Satislar.SatisYap(OdemeTuru.Nakit, null, [new SepetSatiri(cimento, 1, "torba")]);
+        o.Urunler.Guncelle(cimento, u => u.Ad = "Portland Çimento");
+        Assert.Equal("Çimento", o.Satislar.Getir(satis).Satirlar.Single().UrunAdi);
+    }
+
+    [Fact(DisplayName = "Aynı ad büyük/küçük harf farkıyla ikinci kez açılamaz")]
+    public void Ayni_ad()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(0);
+        Assert.Throws<DogrulamaHatasi>(() => o.Urunler.Ekle(new PaketliUrun("CIMENTO", o.KategoriId(), 1, 0, "torba", "palet", 40)));
+        Assert.Throws<DogrulamaHatasi>(() => o.Urunler.KategoriEkle("genel"));
+        o.Urunler.Guncelle(cimento, u => u.Ad = "çimento"); // kendi adını düzeltebilir
+    }
+
+    [Fact(DisplayName = "Yarım torba satılamaz, alınamaz, sayılamaz")]
+    public void Yarim_torba()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(100);
+        Assert.Throws<DogrulamaHatasi>(() => o.Satislar.SatisYap(OdemeTuru.Nakit, null, [new SepetSatiri(cimento, 1.5m, "torba")]));
+        Assert.Throws<DogrulamaHatasi>(() => o.Stok.MalGirisi(cimento, 1.5m, "torba", 200, null));
+        Assert.Throws<DogrulamaHatasi>(() => o.Stok.SayimKaydet(cimento, 97.5m, "Rafta eksik"));
+        int seramik = o.Urunler.Ekle(new SeramikUrun("Seramik", o.KategoriId(), 600, 0, 1.44m));
+        Assert.Throws<DogrulamaHatasi>(() => o.Stok.SayimKaydet(seramik, 12.3m, "Fazla çıktı"));
+        Assert.Equal(100m, o.Stok.GuncelStok(cimento));
+        Assert.Equal(-100m, o.Stok.SayimKaydet(cimento, 0, "Raf boş"));
+    }
+
     [Fact(DisplayName = "Toplu zam yalnızca seçilen kategoriyi artırır, eski satışı değiştirmez")]
     public void Toplu_zam()
     {

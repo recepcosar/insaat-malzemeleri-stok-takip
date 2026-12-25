@@ -26,9 +26,9 @@ public class SatisFisiRaporu : TemelRapor
 
         DataSource = satis.Satirlar.Select(s => new
         {
-            s.Urun!.Ad,
+            Ad = s.UrunAdi,
             Miktar = MiktarMetni(s),
-            BirimFiyat = $"{s.BirimFiyat.ToString(Ekran.ParaBicimi)} / {s.Urun.AnaBirim}",
+            BirimFiyat = $"{s.BirimFiyat.ToString(Ekran.ParaBicimi)} / {s.Urun!.AnaBirim}",
             s.Tutar
         }).ToList();
 

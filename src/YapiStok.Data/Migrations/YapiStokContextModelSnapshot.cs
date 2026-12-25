@@ -245,6 +245,11 @@ namespace YapiStok.Data.Migrations
                     b.Property<decimal>("Tutar")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UrunAdi")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("UrunId")
                         .HasColumnType("INTEGER");
 
@@ -412,6 +417,9 @@ namespace YapiStok.Data.Migrations
                     b.Property<string>("AnaBirimAdi")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Bolunebilir")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("PaketAdi")
                         .IsRequired()

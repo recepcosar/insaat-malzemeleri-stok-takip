@@ -82,6 +82,7 @@ public class SatisSatiri : TemelVarlik
     {
         Urun = urun;
         UrunId = urun.Id;
+        UrunAdi = urun.Ad;
         Miktar = miktar;
         Birim = birim;
         AnaMiktar = urun.AnaBirimeCevir(miktar, birim); // hangi alt sınıfsa onun hesabı çalışır
@@ -94,6 +95,8 @@ public class SatisSatiri : TemelVarlik
     public int SatisId { get; private set; }
     public int UrunId { get; private set; }
     public Urun? Urun { get; private set; }
+    /// <summary>Ürünün satış günündeki adı; ürün sonradan yeniden adlandırılsa da eski fiş değişmez.</summary>
+    public string UrunAdi { get; private set; } = "";
 
     public decimal Miktar { get; private set; }
     public string Birim { get; private set; } = "";

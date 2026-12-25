@@ -90,7 +90,7 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
 
     private static void AdKontrolu(IIsBirimi isBirimi, string ad, int haricId)
     {
-        if (isBirimi.Repository<Urun>().Sorgu().Any(u => u.Ad == ad && u.Id != haricId))
+        if (AdVar(isBirimi.Repository<Urun>().Sorgu().Where(u => u.Id != haricId).Select(u => u.Ad), ad))
             throw new DogrulamaHatasi($"\"{ad}\" adında bir ürün zaten var.");
     }
 
@@ -141,7 +141,14 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
 
     private static void KategoriAdKontrolu(IIsBirimi isBirimi, string ad, int haricId)
     {
-        if (isBirimi.Repository<Kategori>().Sorgu().Any(k => k.Ad == ad && k.Id != haricId))
+        if (AdVar(isBirimi.Repository<Kategori>().Sorgu().Where(k => k.Id != haricId).Select(k => k.Ad), ad))
             throw new DogrulamaHatasi($"\"{ad}\" kategorisi zaten var.");
+    }
+
+    /// <summary>"Çimento", "çimento" ve "CIMENTO" aynı ad sayılır; yoksa aynı ürün iki kez açılırdı.</summary>
+    private static bool AdVar(IEnumerable<string> kayitliAdlar, string ad)
+    {
+        string aranan = TurkceMetin.Sadelestir(ad);
+        return kayitliAdlar.Any(k => TurkceMetin.Sadelestir(k) == aranan);
     }
 }

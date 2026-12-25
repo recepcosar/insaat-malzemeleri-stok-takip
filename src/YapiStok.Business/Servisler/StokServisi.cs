@@ -51,6 +51,9 @@ public class StokServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
         var urun = isBirimi.Repository<Urun>().Getir(urunId);
         decimal kayitli = EldekiStok(isBirimi, urunId);
         if (sayilanAnaMiktar == kayitli) return 0; // fark yoksa kayda gerek yok
+        // Ürünün kendi kuralı sayımda da geçerli: rafta 97,5 torba ya da 12,3 kutu olamaz.
+        if (sayilanAnaMiktar > 0 && urun.AnaBirimeCevir(sayilanAnaMiktar, urun.AnaBirim) != sayilanAnaMiktar)
+            throw new DogrulamaHatasi($"{urun.Ad} için tam sayı girmelisin ({urun.AnaBirim}).");
 
         var hareket = new SayimFarki(urun, kayitli, sayilanAnaMiktar, KullaniciAdi, neden);
         isBirimi.Repository<StokHareketi>().Ekle(hareket);

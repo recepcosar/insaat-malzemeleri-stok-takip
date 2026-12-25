@@ -26,6 +26,7 @@ public class UrunFormu : TemelKartFormu
     private readonly TextEdit _anaBirim = MetinKutusu("torba");
     private readonly TextEdit _paketAdi = MetinKutusu("palet");
     private readonly SpinEdit _paketIci = SayiKutusu(40);
+    private readonly CheckEdit _bolunebilir = new() { Text = "Küsuratlı satılabilir (1,5 m³ gibi)" };
     private readonly SpinEdit _cap = SayiKutusu(12, "n0");
     private readonly SpinEdit _boy = SayiKutusu(12);
     private readonly SpinEdit _kutu = SayiKutusu(1.44m);
@@ -57,7 +58,8 @@ public class UrunFormu : TemelKartFormu
         SatirEkle("Kritik stok (ana birim)", _kritik);
         _turSatirlari = new()
         {
-            [Paketli] = [SatirEkle("Ana birim", _anaBirim), SatirEkle("Paket adı", _paketAdi), SatirEkle("Bir pakette kaç tane", _paketIci)],
+            [Paketli] = [SatirEkle("Ana birim", _anaBirim), SatirEkle("Paket adı", _paketAdi), SatirEkle("Bir pakette kaç tane", _paketIci),
+                         SatirEkle("", _bolunebilir)],
             [Demir] = [SatirEkle("Çap (mm)", _cap), SatirEkle("Çubuk boyu (metre)", _boy)],
             [Seramik] = [SatirEkle("Bir kutu kaç m²", _kutu)]
         };
@@ -89,7 +91,7 @@ public class UrunFormu : TemelKartFormu
 
     private void Doldur(Urun urun)
     {
-        _tur.Enabled = _anaBirim.Enabled = false; // stok bu birimle tutulduğu için sonradan değişmez
+        _tur.Enabled = _anaBirim.Enabled = false; // değiştirilemez; kural PaketliUrun sınıfında
         _ad.Text = urun.Ad;
         _kategori.SelectedIndex = _kategoriler.FindIndex(k => k.Id == urun.KategoriId);
         _fiyat.Value = urun.SatisFiyati;
@@ -99,6 +101,7 @@ public class UrunFormu : TemelKartFormu
         {
             case PaketliUrun p:
                 _tur.Text = Paketli; _anaBirim.Text = p.AnaBirimAdi; _paketAdi.Text = p.PaketAdi; _paketIci.Value = p.PaketIciMiktar;
+                _bolunebilir.Checked = p.Bolunebilir;
                 break;
             case DemirUrun d:
                 _tur.Text = Demir; _cap.Value = d.CapMm; _boy.Value = d.BoyMetre;
@@ -120,7 +123,8 @@ public class UrunFormu : TemelKartFormu
             {
                 Demir => new DemirUrun(_ad.Text, kategoriId, _fiyat.Value, _kritik.Value, _cap.Value, _boy.Value, _kdv.Value),
                 Seramik => new SeramikUrun(_ad.Text, kategoriId, _fiyat.Value, _kritik.Value, _kutu.Value, _kdv.Value),
-                _ => new PaketliUrun(_ad.Text, kategoriId, _fiyat.Value, _kritik.Value, _anaBirim.Text, _paketAdi.Text, _paketIci.Value, _kdv.Value)
+                _ => new PaketliUrun(_ad.Text, kategoriId, _fiyat.Value, _kritik.Value, _anaBirim.Text, _paketAdi.Text,
+                                     _paketIci.Value, _kdv.Value, _bolunebilir.Checked)
             };
             _uygulama.Urunler.Ekle(yeni);
             return;
@@ -135,7 +139,7 @@ public class UrunFormu : TemelKartFormu
             urun.KritikStok = _kritik.Value;
             switch (urun)
             {
-                case PaketliUrun p: p.PaketBilgisiAyarla(_anaBirim.Text, _paketAdi.Text, _paketIci.Value); break;
+                case PaketliUrun p: p.PaketAyarla(_paketAdi.Text, _paketIci.Value, _bolunebilir.Checked); break;
                 case DemirUrun d: d.OlcuAyarla(_cap.Value, _boy.Value); break;
                 case SeramikUrun s: s.KutuAyarla(_kutu.Value); break;
             }
