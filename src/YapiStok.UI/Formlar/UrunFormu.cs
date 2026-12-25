@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraLayout;
 using DevExpress.XtraLayout.Utils;
 using YapiStok.Core.Hatalar;
@@ -14,7 +15,7 @@ public class UrunFormu : TemelKartFormu
 
     private readonly Uygulama _uygulama;
     private readonly int? _id;
-    private readonly List<Kategori> _kategoriler;
+    private List<Kategori> _kategoriler;
 
     private readonly ComboBoxEdit _tur = SecimKutusu([Paketli, Demir, Seramik]);
     private readonly TextEdit _ad = MetinKutusu();
@@ -38,6 +39,15 @@ public class UrunFormu : TemelKartFormu
         _id = id;
         _kategoriler = uygulama.Urunler.Kategoriler();
         _kategori = SecimKutusu(_kategoriler.Select(k => k.Ad));
+        _kategori.Properties.NullValuePrompt = "Tıkla, kategori ekle";
+        _kategori.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Plus) { ToolTip = "Yeni kategori ekle" });
+        _kategori.ButtonClick += (_, e) => { if (e.Button.Kind == ButtonPredefines.Plus) YeniKategori(); };
+        _kategori.QueryPopUp += (_, e) =>
+        {
+            if (_kategoriler.Count > 0) return;
+            e.Cancel = true; // boş liste açmak yerine yeni kategori sor
+            BeginInvoke(YeniKategori);
+        };
 
         SatirEkle("Tür", _tur);
         SatirEkle("Ürün adı", _ad);
@@ -55,6 +65,18 @@ public class UrunFormu : TemelKartFormu
         if (id is int mevcut) Doldur(uygulama.Urunler.Getir(mevcut));
         _tur.SelectedIndexChanged += (_, _) => TurDegisti();
         TurDegisti();
+    }
+
+    /// <summary>Formdan çıkmadan kategori ekler ve eklenen kategoriyi seçer.</summary>
+    private void YeniKategori()
+    {
+        int yeniId = 0;
+        if (Ekran.MetinSor("Yeni kategori", "Kategori adı:") is not string ad) return;
+        if (!Ekran.Dene(() => yeniId = _uygulama.Urunler.KategoriEkle(ad))) return;
+
+        _kategoriler = _uygulama.Urunler.Kategoriler();
+        SecenekleriDoldur(_kategori, _kategoriler.Select(k => k.Ad));
+        _kategori.SelectedIndex = _kategoriler.FindIndex(k => k.Id == yeniId);
     }
 
     private void TurDegisti()
@@ -89,7 +111,7 @@ public class UrunFormu : TemelKartFormu
 
     protected override void KaydetIslemi()
     {
-        if (_kategori.SelectedIndex < 0) throw new DogrulamaHatasi("Kategori seçmelisin. Yoksa önce Kategoriler ekranından ekle.");
+        if (_kategori.SelectedIndex < 0) throw new DogrulamaHatasi("Kategori seçmelisin. Listede yoksa kutunun yanındaki + düğmesiyle ekle.");
         int kategoriId = _kategoriler[_kategori.SelectedIndex].Id;
 
         if (_id is null)

@@ -11,7 +11,7 @@ public class KategorilerSayfasi : TemelListeSayfasi<Kategori>
 {
     public KategorilerSayfasi(Uygulama uygulama) : base(uygulama, "Kategoriler")
     {
-        DugmeEkle("Yeni", "icon%20builder/actions_add", () => AdSorVeKaydet("Yeni kategori", "", uygulama.Urunler.KategoriEkle));
+        DugmeEkle("Yeni", "icon%20builder/actions_add", () => AdSorVeKaydet("Yeni kategori", "", ad => uygulama.Urunler.KategoriEkle(ad)));
         SatirDugmesiEkle("Düzenle", "dashboards/edit", Duzenle);
         SatirDugmesiEkle("Sil / geri getir", "icon%20builder/actions_trash", k =>
         {

@@ -85,7 +85,7 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
             .AsEnumerable().OrderBy(k => k.Ad).ToList();
     }
 
-    public void KategoriEkle(string ad)
+    public int KategoriEkle(string ad)
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "kategori ekleme");
         var yeni = new Kategori(ad);
@@ -93,6 +93,7 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
         KategoriAdKontrolu(isBirimi, yeni.Ad, 0);
         isBirimi.Repository<Kategori>().Ekle(yeni);
         isBirimi.Kaydet();
+        return yeni.Id;
     }
 
     public void KategoriGuncelle(int id, string ad)

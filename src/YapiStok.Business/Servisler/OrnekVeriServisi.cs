@@ -1,6 +1,7 @@
 using YapiStok.Core.Arayuzler;
 using YapiStok.Core.Hatalar;
 using YapiStok.Core.Varliklar;
+using YapiStok.Core.Yardimcilar;
 
 namespace YapiStok.Business.Servisler;
 
@@ -83,14 +84,20 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
 
     private static List<UrunTarifi> UrunleriEkle(IIsBirimi isBirimi)
     {
-        Kategori Yeni(string ad)
+        var mevcutlar = isBirimi.Repository<Kategori>().Sorgu().ToList();
+
+        // Kullanıcı aynı kategoriyi önceden açtıysa ikincisini oluşturma, onu kullan.
+        Kategori BulVeyaEkle(string ad)
         {
+            string aranan = TurkceMetin.Sadelestir(ad);
+            if (mevcutlar.Find(m => m.Aktif && TurkceMetin.Sadelestir(m.Ad) == aranan) is { } mevcut) return mevcut;
             var k = new Kategori(ad);
             isBirimi.Repository<Kategori>().Ekle(k);
             return k;
         }
-        var cimento = Yeni("Çimento"); var demir = Yeni("Demir"); var seramik = Yeni("Seramik");
-        var duvar = Yeni("Tuğla ve Briket"); var boya = Yeni("Boya"); var yalitim = Yeni("Yalıtım"); var agrega = Yeni("Kum ve Çakıl");
+        var cimento = BulVeyaEkle("Çimento"); var demir = BulVeyaEkle("Demir"); var seramik = BulVeyaEkle("Seramik");
+        var duvar = BulVeyaEkle("Tuğla ve Briket"); var boya = BulVeyaEkle("Boya");
+        var yalitim = BulVeyaEkle("Yalıtım"); var agrega = BulVeyaEkle("Kum ve Çakıl");
         isBirimi.AraKaydet(); // ürünler kategori Id'sine ihtiyaç duyar
 
         List<UrunTarifi> liste =

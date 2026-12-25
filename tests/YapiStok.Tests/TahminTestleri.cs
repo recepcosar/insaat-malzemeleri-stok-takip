@@ -40,6 +40,18 @@ public class TahminTestleri
         Assert.True(o.Ozet.Hazirla().OrnekVeriVar);
     }
 
+    [Fact(DisplayName = "Kategori önceden açılmışsa örnek veri ikincisini oluşturmaz")]
+    public void Ornek_veri_mevcut_kategoriyi_kullanir()
+    {
+        using var o = new TestOrtami();
+        int id = o.Urunler.KategoriEkle("SERAMİK");
+        o.OrnekVeri.Yukle();
+
+        Assert.Equal(7, o.Urunler.Kategoriler().Count);
+        var seramik = o.Urunler.Listele().First(u => u.Ad.StartsWith("Yer Seramiği"));
+        Assert.Equal(id, o.Urunler.Getir(seramik.Id).KategoriId);
+    }
+
     [Theory(DisplayName = "Örnek veri hangi gün yüklenirse yüklensin sunuma uygun")]
     [InlineData("2026-12-26")]
     [InlineData("2026-12-27")]

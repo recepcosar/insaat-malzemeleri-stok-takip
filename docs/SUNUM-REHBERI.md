@@ -14,6 +14,7 @@ sipariş öneriyor."
 
 Sunumdan önce: veritabanını sıfırla (programı kapat, çalıştığı yerdeki `Veri` klasörünü sil), patron hesabını oluştur,
 **Örnek veri yükle**'ye bas. Bunu sunum günü yap; örnek veri yüklediğin güne göre üretilir.
+Elle ürün eklemeden **önce** yükle: programda ürün varsa örnek veri yüklenmez.
 
 | # | Yap | Söyle |
 |---|---|---|
