@@ -13,4 +13,7 @@
     <ProjectReference Include="..\..\src\YapiStok.Data\YapiStok.Data.csproj" />
     <ProjectReference Include="..\..\src\YapiStok.Business\YapiStok.Business.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
 </Project>
