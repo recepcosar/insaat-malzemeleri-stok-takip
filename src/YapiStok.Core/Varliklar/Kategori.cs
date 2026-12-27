@@ -2,9 +2,12 @@ using YapiStok.Core.Yardimcilar;
 
 namespace YapiStok.Core.Varliklar;
 
-/// <summary>Ürün kategorisi: Çimento, Demir, Seramik...</summary>
+/// <summary>Ürün kategorisi: Seramik, Boya... Ölçü (60x60) kategori değildir, ürünün adına yazılır.</summary>
 public class Kategori : TemelVarlik
 {
+    /// <summary>İlk kurulumda hazır gelen kategoriler. Kategoriler ekranından değiştirilebilir.</summary>
+    public static readonly IReadOnlyList<string> Hazirlar = ["Seramik", "PVC Ürünleri", "Boya", "Kalekim", "Derz Dolgu"];
+
     private string _ad = "";
 
     private Kategori() { } // Entity Framework Core için

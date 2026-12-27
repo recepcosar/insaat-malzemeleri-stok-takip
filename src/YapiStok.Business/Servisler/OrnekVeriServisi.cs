@@ -87,7 +87,7 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         }
 
         if (stok[tarifler[0].Urun] >= 2)
-            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(tarifler[0].Urun, 2, Yapan, "Yırtık torba", sonGun.AddDays(-4)));
+            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(tarifler[0].Urun, 2, Yapan, "Kırık kutu", sonGun.AddDays(-4)));
         isBirimi.Kaydet();
     }
 
@@ -100,29 +100,28 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         {
             string aranan = TurkceMetin.Sadelestir(ad);
             if (mevcutlar.Find(m => m.Aktif && TurkceMetin.Sadelestir(m.Ad) == aranan) is { } mevcut) return mevcut;
-            var k = new Kategori(ad);
-            isBirimi.Repository<Kategori>().Ekle(k);
-            return k;
+            var yeni = new Kategori(ad);
+            isBirimi.Repository<Kategori>().Ekle(yeni);
+            return yeni;
         }
-        var cimento = BulVeyaEkle("Çimento"); var demir = BulVeyaEkle("Demir"); var seramik = BulVeyaEkle("Seramik");
-        var duvar = BulVeyaEkle("Tuğla ve Briket"); var boya = BulVeyaEkle("Boya");
-        var yalitim = BulVeyaEkle("Yalıtım"); var agrega = BulVeyaEkle("Kum ve Çakıl");
+        List<Kategori> k = Kategori.Hazirlar.Select(BulVeyaEkle).ToList();
         isBirimi.AraKaydet(); // ürünler kategori Id'sine ihtiyaç duyar
+        int seramik = k[0].Id, pvc = k[1].Id, boya = k[2].Id, kalekim = k[3].Id, derz = k[4].Id;
 
         List<UrunTarifi> liste =
         [
-            new(new PaketliUrun("Portland Çimento 50 kg", cimento.Id, 285m, 150, "torba", "palet", 40), 42, 195m, 0.55),
-            new(new PaketliUrun("Beyaz Çimento 25 kg", cimento.Id, 240m, 30, "torba", "palet", 60), 5, 165m, 0.35, SonAylardaAzMal: true),
-            new(new DemirUrun("Nervürlü Demir Ø8", demir.Id, 34.5m, 1500, 8), 260, 25.4m, 0.5),
-            new(new DemirUrun("Nervürlü Demir Ø12", demir.Id, 33.9m, 2500, 12), 420, 24.9m, 0.5),
-            new(new DemirUrun("Nervürlü Demir Ø16", demir.Id, 33.9m, 2000, 16), 240, 24.9m, 0.45),
-            new(new SeramikUrun("Yer Seramiği Gri 60x60", seramik.Id, 620m, 25, 1.44m), 7, 430m, 0.25),
-            new(new SeramikUrun("Duvar Seramiği Beyaz 30x60", seramik.Id, 510m, 25, 1.62m), 6, 350m, 0.25),
-            new(new PaketliUrun("Tuğla 13,5'luk", duvar.Id, 11.5m, 1500, "adet", "palet", 400), 330, 7.6m, 0.65),
-            new(new PaketliUrun("Briket 20'lik", duvar.Id, 24m, 500, "adet", "palet", 90), 95, 16m, 0.6, SonAylardaAzMal: true),
-            new(new PaketliUrun("İç Cephe Boyası 15 L", boya.Id, 1850m, 15, "kova", "koli", 2), 3, 1290m, 0.3, SonAylardaAzMal: true),
-            new(new PaketliUrun("XPS Isı Yalıtım Levhası 5 cm", yalitim.Id, 145m, 60, "adet", "paket", 8), 22, 98m, -0.3),
-            new(new PaketliUrun("Yıkanmış Kum", agrega.Id, 780m, 20, "m³", "kamyon", 14, bolunebilir: true), 6, 520m, 0.5)
+            new(new SeramikUrun("Yer Seramiği Gri 60x60", seramik, 620m, 25, 1.44m), 7, 430m, 0.25),
+            new(new SeramikUrun("Duvar Seramiği Beyaz 30x60", seramik, 510m, 25, 1.62m), 6, 350m, 0.25),
+            new(new SeramikUrun("Granit Seramik Krem 60x120", seramik, 980m, 15, 1.44m), 4, 690m, 0.3),
+            new(new PaketliUrun("PVC Süpürgelik Beyaz 2,5 m", pvc, 95m, 60, "boy", "paket", 10), 22, 62m, 0.3),
+            new(new PaketliUrun("PVC Lambri Beyaz 3 m", pvc, 160m, 40, "boy", "paket", 8), 14, 108m, 0.2),
+            new(new PaketliUrun("PVC Boru Ø50 3 m", pvc, 135m, 30, "boy", "paket", 10), 10, 90m, 0.35, SonAylardaAzMal: true),
+            new(new PaketliUrun("İç Cephe Boyası Beyaz 15 L", boya, 1850m, 15, "kova", "koli", 2), 3, 1290m, 0.3, SonAylardaAzMal: true),
+            new(new PaketliUrun("Dış Cephe Boyası Beyaz 15 L", boya, 2350m, 10, "kova", "koli", 2), 2.5, 1650m, 0.7),
+            new(new PaketliUrun("Seramik Yapıştırıcısı Gri 25 kg", kalekim, 165m, 120, "torba", "palet", 50), 34, 110m, 0.45),
+            new(new PaketliUrun("Seramik Yapıştırıcısı Beyaz 25 kg", kalekim, 210m, 40, "torba", "palet", 50), 8, 142m, 0.35, SonAylardaAzMal: true),
+            new(new PaketliUrun("Derz Dolgu Beyaz 5 kg", derz, 120m, 30, "torba", "koli", 4), 9, 78m, 0.3),
+            new(new PaketliUrun("Derz Dolgu Gri 5 kg", derz, 125m, 25, "torba", "koli", 4), 7, 82m, 0.3)
         ];
         var kayitliAdlar = isBirimi.Repository<Urun>().Sorgu().Select(u => u.Ad).ToHashSet();
         foreach (var t in liste)

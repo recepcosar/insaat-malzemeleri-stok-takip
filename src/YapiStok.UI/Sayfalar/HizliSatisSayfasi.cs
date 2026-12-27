@@ -144,7 +144,7 @@ public class HizliSatisSayfasi : TemelSayfa
         _arama.Text = "";
     }
 
-    /// <summary>Her ürünün birimleri farklı: çimentoda torba/palet, demirde kg/ton/boy, seramikte kutu/m².</summary>
+    /// <summary>Her ürünün birimleri farklı: yapıştırıcıda torba/palet, süpürgelikte boy/paket, seramikte kutu/m².</summary>
     private void BirimleriDoldur()
     {
         if (_sepetGorunum.ActiveEditor is not ComboBoxEdit kutu || _sepetGorunum.GetFocusedRow() is not SepetKalemi kalem) return;

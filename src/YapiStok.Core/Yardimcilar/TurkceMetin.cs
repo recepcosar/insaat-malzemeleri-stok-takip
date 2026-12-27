@@ -2,7 +2,7 @@ using System.Text;
 
 namespace YapiStok.Core.Yardimcilar;
 
-/// <summary>"cimento" yazınca "Çimento" bulunabilsin diye metni Türkçe karakterlerden arındırır.</summary>
+/// <summary>"supurgelik" yazınca "Süpürgelik" bulunabilsin diye metni Türkçe karakterlerden arındırır.</summary>
 public static class TurkceMetin
 {
     private static readonly Dictionary<char, char> Karsiliklar = new()

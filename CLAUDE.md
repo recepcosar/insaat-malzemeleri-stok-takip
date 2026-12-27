@@ -27,6 +27,7 @@ Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesid
 - Tahsilat borçtan fazla olamaz.
 - Bölünmeyen ürün (torba, adet, kova) küsuratlı alınmaz, satılmaz, sayılmaz.
 - Ana birim ürün oluşturulurken verilir, sonradan değişmez.
+- Hazır kategoriler ilk kurulumda gelir: Seramik, PVC Ürünleri, Boya, Kalekim, Derz Dolgu. Ölçü (60x60) kategori değildir, ürünün adına yazılır.
 - Satış satırı o anki ürün adını, fiyatı ve maliyeti kopyalar.
 - Satış, stok çıkışı ve müşteri borcu tek transaction içinde yazılır.
 - Veresiye yalnızca izinli müşteriye, risk limitine kadar.

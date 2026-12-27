@@ -208,6 +208,7 @@ public class SenaryoTestleri
         Assert.True(o.Kullanicilar.IlkKurulumGerekli());
         o.Kullanicilar.IlkPatronuOlustur("Patron", "Patron Adı", "deneme-sifre");
         Assert.False(o.Kullanicilar.IlkKurulumGerekli());
+        Assert.Equal(5, o.Urunler.Kategoriler().Count); // hazır kategoriler
         Assert.Throws<IsKuraliHatasi>(() => o.Kullanicilar.GirisYap("patron", "yanlis"));
         Assert.Equal(Rol.Patron, o.Kullanicilar.GirisYap(" PATRON ", "deneme-sifre").Rol);
     }

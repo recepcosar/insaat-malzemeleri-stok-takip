@@ -29,7 +29,7 @@ public abstract class TemelListeSayfasi<T> : TemelSayfa where T : class
         Controls.Add(_altBilgi);
         Controls.Add(_dugmeler);
 
-        _arama.Properties.NullValuePrompt = "Ara… (cimento yazman yeterli)";
+        _arama.Properties.NullValuePrompt = "Ara… (supurgelik yazman yeterli)";
         _arama.EditValueChanged += (_, _) => Filtrele();
         _dugmeler.Controls.Add(_arama);
 

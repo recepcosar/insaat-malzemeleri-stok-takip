@@ -1,3 +1,4 @@
+using YapiStok.Business.Modeller;
 using YapiStok.Business.YapayZeka;
 using YapiStok.Core.Hatalar;
 using YapiStok.Core.Varliklar;
@@ -33,7 +34,7 @@ public class TahminTestleri
         Assert.Contains(urunler, u => u.Kritik);
         Assert.All(o.Musteriler.Listele(), m => Assert.InRange(m.Bakiye, 0, m.RiskLimiti));
 
-        var tahmin = o.Tahmin.Hesapla(urunler.First(u => u.Ad.StartsWith("Portland")).Id);
+        var tahmin = o.Tahmin.Hesapla(urunler.First(u => u.Ad.StartsWith("Seramik Yapıştırıcısı Gri")).Id);
         Assert.Equal(2, tahmin.GeriTestler.Count);
         Assert.Equal(tahmin.GeriTestler.MinBy(g => g.Sapma)!.Motor, tahmin.Oneri.Yontem);
         Assert.Equal(30, tahmin.Gelecek.Count);
@@ -57,7 +58,7 @@ public class TahminTestleri
         int id = o.Urunler.KategoriEkle("SERAMİK");
         o.OrnekVeri.Yukle();
 
-        Assert.Equal(7, o.Urunler.Kategoriler().Count);
+        Assert.Equal(5, o.Urunler.Kategoriler().Count);
         var seramik = o.Urunler.Listele().First(u => u.Ad.StartsWith("Yer Seramiği"));
         Assert.Equal(id, o.Urunler.Getir(seramik.Id).KategoriId);
     }
@@ -82,18 +83,21 @@ public class TahminTestleri
     [InlineData("2026-12-26")]
     [InlineData("2026-12-27")]
     [InlineData("2026-12-28")]
+    [InlineData("2026-12-29")]
     [InlineData("2027-01-04")]
     public void Ornek_veri_her_gun_uygun(string gun)
     {
         using var o = new TestOrtami();
         o.OrnekVeri.Yukle(bugun: DateTime.Parse(gun));
         var urunler = o.Urunler.Listele();
-        decimal Stok(string ad) => urunler.Single(u => u.Ad.StartsWith(ad)).Stok;
 
         Assert.All(urunler, u => Assert.True(u.Stok >= 0));
         Assert.InRange(urunler.Count(u => u.Kritik), 1, 5);
-        // Sunumdaki satış: 1 palet çimento, 1 ton demir, 20 m² seramik
-        Assert.True(Stok("Portland") >= 40 && Stok("Nervürlü Demir Ø12") >= 1000 && Stok("Yer Seramiği") >= 14);
+        // Sunumdaki satış: Örnek İnşaat'a veresiye 1 palet yapıştırıcı ve 20 m² seramik
+        int Id(string ad) => urunler.Single(u => u.Ad.StartsWith(ad)).Id;
+        int musteri = o.Musteriler.Listele().Single(m => m.Ad.StartsWith("Örnek İnşaat")).Id;
+        int satis = o.Satislar.SatisYap(OdemeTuru.Veresiye, musteri, [new(Id("Seramik Yapıştırıcısı Gri"), 1, "palet"), new(Id("Yer Seramiği"), 20, "m²")]);
+        Assert.Equal(16_930m, o.Satislar.Getir(satis).ToplamTutar);
     }
 
     [Fact(DisplayName = "Hiç satışı olmayan üründe program çökmez")]

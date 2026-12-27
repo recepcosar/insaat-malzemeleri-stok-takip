@@ -4,7 +4,7 @@ using YapiStok.Core.Yardimcilar;
 namespace YapiStok.Core.Varliklar;
 
 /// <summary>
-/// Sabit çarpanla paketlenen ürünler: çimento (1 palet = 40 torba), tuğla (1 palet = 400 adet)...
+/// Sabit çarpanla paketlenen ürünler: yapıştırıcı (1 palet = 50 torba), süpürgelik (1 paket = 10 boy)...
 /// </summary>
 public class PaketliUrun : Urun
 {
@@ -26,7 +26,7 @@ public class PaketliUrun : Urun
     public string PaketAdi { get; private set; } = "paket";
     public decimal PaketIciMiktar { get; private set; } = 1;
 
-    /// <summary>Kum 1,5 m³ satılır ama çimento 1,5 torba satılmaz.</summary>
+    /// <summary>Kum 1,5 m³ satılır ama yapıştırıcı 1,5 torba satılmaz.</summary>
     public bool Bolunebilir { get; private set; }
 
     public override string TurAdi => "Paketli";

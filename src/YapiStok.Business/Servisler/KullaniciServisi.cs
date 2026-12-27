@@ -13,12 +13,14 @@ public class KullaniciServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         return !isBirimi.Repository<Kullanici>().Sorgu().Any();
     }
 
+    /// <summary>İlk kurulum: patron hesabı ve hazır kategoriler birlikte kaydedilir.</summary>
     public void IlkPatronuOlustur(string kullaniciAdi, string adSoyad, string sifre)
     {
         using var isBirimi = Fabrika.Yaz();
         var depo = isBirimi.Repository<Kullanici>();
         if (depo.Sorgu().Any()) throw new IsKuraliHatasi("İlk kurulum zaten yapılmış.");
         depo.Ekle(new Kullanici(kullaniciAdi, adSoyad, Rol.Patron, sifre));
+        foreach (string ad in Kategori.Hazirlar) isBirimi.Repository<Kategori>().Ekle(new Kategori(ad));
         isBirimi.Kaydet();
     }
 
