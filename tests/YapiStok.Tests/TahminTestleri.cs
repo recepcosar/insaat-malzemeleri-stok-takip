@@ -62,16 +62,18 @@ public class TahminTestleri
         Assert.Equal(id, o.Urunler.Getir(seramik.Id).KategoriId);
     }
 
-    [Fact(DisplayName = "Ürün varken örnek veri yüklenir, satış varken yüklenmez")]
-    public void Ornek_veri_satis_varken_yuklenmez()
+    [Fact(DisplayName = "Örnek veri kendi ürün ve satışına dokunmadan, yalnızca bir kez yüklenir")]
+    public void Ornek_veri_bir_kez_yuklenir()
     {
         using var o = new TestOrtami();
-        int id = o.Cimento(stok: 10);
+        int id = o.Cimento(stok: 12);
+        int satis = o.Satislar.SatisYap(OdemeTuru.Nakit, null, [new SepetSatiri(id, 2, "torba")]);
         Assert.True(o.OrnekVeri.Yuklenebilir());
         o.OrnekVeri.Yukle();
 
         Assert.Equal(13, o.Urunler.Listele().Count);
-        Assert.Equal(10, o.Stok.GuncelStok(id)); // kullanıcının ürününe dokunulmadı
+        Assert.Equal(10, o.Stok.GuncelStok(id)); // kullanıcının ürününe ve satışına dokunulmadı
+        Assert.Equal(570m, o.Satislar.Getir(satis).ToplamTutar);
         Assert.False(o.OrnekVeri.Yuklenebilir());
         Assert.Throws<IsKuraliHatasi>(() => o.OrnekVeri.Yukle());
     }

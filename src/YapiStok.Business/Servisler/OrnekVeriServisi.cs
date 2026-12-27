@@ -18,12 +18,15 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     /// SonAylardaAzMal: kritik stok uyarısı görülebilsin diye bu ürünlere azar azar mal gelir.</summary>
     private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi, bool SonAylardaAzMal = false);
 
-    /// <summary>Uydurma satışlar gerçek satışlarla karışmasın diye yalnızca hiç satış yokken yüklenir.</summary>
+    /// <summary>Örnek veri bir kez yüklenir. Kullanıcının kendi satışları engel değildir: örnek fişler "ORNEK-" ile ayrılır.</summary>
     public bool Yuklenebilir()
     {
         using var isBirimi = Fabrika.Oku();
-        return !isBirimi.Repository<Satis>().Sorgu().Any();
+        return !Yuklenmis(isBirimi);
     }
+
+    private static bool Yuklenmis(IIsBirimi isBirimi)
+        => isBirimi.Repository<Satis>().Sorgu().Any(s => s.FisNo.StartsWith(FisOnEki));
 
     /// <param name="tohum">Aynı tohum, aynı gün için hep aynı veriyi üretir.</param>
     /// <param name="bugun">Verinin bittiği gün; boşsa bugün.</param>
@@ -31,8 +34,7 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "örnek veri yükleme");
         using var isBirimi = Fabrika.Yaz();
-        if (isBirimi.Repository<Satis>().Sorgu().Any())
-            throw new IsKuraliHatasi("Örnek veri yalnızca henüz satış yapılmamış programa yüklenebilir.");
+        if (Yuklenmis(isBirimi)) throw new IsKuraliHatasi("Örnek veri zaten yüklenmiş.");
 
         var rastgele = new Random(tohum);
         List<UrunTarifi> tarifler = UrunleriEkle(isBirimi);
