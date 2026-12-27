@@ -9,7 +9,8 @@ Nesne Tabanlı Programlama dersi dönem projesi (Windows Forms + DevExpress).
 
 ## Neler yapar?
 
-- **Ürün ve stok:** Çimento torba/palet, demir kg/ton/boy, seramik kutu/m² olarak satılır; program birimler arasında kendisi çevirir.
+- **Ürün ve stok:** Seramik kutu/m², yapıştırıcı torba/palet, PVC süpürgelik boy/paket, demir kg/ton/boy olarak satılır; program birimler arasında kendisi çevirir.
+- **Kategoriler:** Seramik, PVC Ürünleri, Boya, Kalekim ve Derz Dolgu hazır gelir; yenisi eklenebilir.
 - **Stok hareketleri:** Mal girişi, fire, sayım. Stok elle yazılmaz, hareketlerin toplamından hesaplanır.
 - **Hızlı satış:** Nakit, kart, veresiye. Stok yetmezse veya müşterinin risk limiti aşılırsa satış yapılmaz.
 - **Müşteri hesabı:** Borç, tahsilat, ekstre.
@@ -38,7 +39,7 @@ Gerekenler: Windows 10/11 ve Visual Studio 2026 (**.NET masaüstü geliştirme**
 1. Projeyi kısa bir klasöre indir (örneğin `C:\Projeler\YapiStok`). Çok uzun yollarda SQLite kütüphanesi yüklenemiyor.
 2. DevExpress deneme ya da lisans anahtarını (`DevExpress_License.txt`) `%AppData%\DevExpress` klasörüne koy. Anahtar bu depoda yoktur.
 3. `YapiStok.slnx` dosyasını Visual Studio ile aç. Paketler NuGet.org'dan kendiliğinden iner; ilk seferde birkaç dakika sürer.
-4. `YapiStok.UI` projesine sağ tıkla → **Set as Startup Project** → **F5**.
+4. **F5**'e bas. Başlangıç projesi `YapiStok.UI` olarak ayarlıdır.
 5. İlk açılışta patron hesabını oluştur ve giriş yap. Ana ekrandaki **Örnek veri yükle** düğmesi uydurma bir yıllık veri ekler.
 
 Testler: `dotnet test tests/YapiStok.Tests`
@@ -53,7 +54,7 @@ src/YapiStok.Core       Varlıklar, iş kuralları, arayüzler, hata sınıflar�
 src/YapiStok.Data       EF Core, SQLite, repository ve iş birimi
 src/YapiStok.Business   Servisler ve ML.NET tahmini
 src/YapiStok.UI         DevExpress ekranları ve raporlar
-tests/YapiStok.Tests    42 test
+tests/YapiStok.Tests    43 test
 docs/MIMARI.md          Veritabanı (ER) ve sınıf (UML) diyagramları
 ```
 

@@ -6,8 +6,8 @@ Bu dosya sunuma hazırlanman için. Cümleleri ezberleme; ilgili dosyayı açıp
 
 Programdaki her şey bunlara dayanıyor. Bunları anladıysan hocanın sorularının çoğuna kendin cevap verirsin.
 
-**1. Stok yazılmaz, toplanır.** Veritabanında "stok = 119" diye bir sayı yok; yalnızca giriş ve çıkışlar var.
-XPS için 6.120 giriş − 6.001 çıkış = 119. Görmek için: **Ürünler ve stok** → ürünü seç → **Stok kartı**.
+**1. Stok yazılmaz, toplanır.** Veritabanında "stok = 178" diye bir sayı yok; yalnızca giriş ve çıkışlar var.
+PVC süpürgelik için 6.112 giriş − 5.934 çıkış = 178 (rakamlar veriyi yüklediğin güne göre değişir). Görmek için: **Ürünler ve stok** → ürünü seç → **Stok kartı**.
 Müşterinin borcu da aynı mantık: **Müşteriler** → **Ekstre**.
 
 **2. Silinmez, tersi yazılır.** 80 torbalık girişi yanlış yazdıysan o satır durur, altına −80 torbalık "Giriş iptali" eklenir.
@@ -17,20 +17,20 @@ Toplam düzelir, kimin neden düzelttiği de belli olur. Muhasebede de böyle ya
 
 | Ürün | `AnaBirimeCevir` ne yapar? | Örnek |
 |---|---|---|
-| Demir | Ata sınıfın hesabı yeter: çarpar | 1 ton → 1.000 kg |
 | Seramik | Yukarı, tam kutuya yuvarlar | 20 m² → 14 kutu |
-| Çimento | Tam çıkmazsa reddeder | 1,5 torba → hata; yarım palet → 20 torba |
+| Yapıştırıcı, PVC, boya, derz dolgu | Tam çıkmazsa reddeder | 1,5 torba → hata; yarım palet → 25 torba |
+| Demir (örnek veride yok) | Ata sınıfın hesabı yeter: çarpar | 1 ton → 1.000 kg |
 
 **4. Ya hepsi ya hiçbiri.** Veresiye satışta üç şey birden yazılır: fiş, stok çıkışı, borç. Biri olmazsa hiçbiri yazılmaz (transaction).
 
-**5. Maliyet ortalamadır.** 100 torbayı 200 ₺'den, 300 torbayı 240 ₺'den aldın: (100×200 + 300×240) ÷ 400 = **230 ₺**.
-Kâr hesabında satış fiyatından önce KDV çıkarılır, çünkü KDV işletmenin parası değildir: 285 ÷ 1,20 = 237,50 ₺; kâr 7,50 ₺.
+**5. Maliyet ortalamadır.** 100 torbayı 100 ₺'den, 300 torbayı 120 ₺'den aldın: (100×100 + 300×120) ÷ 400 = **115 ₺**.
+Kâr hesabında satış fiyatından önce KDV çıkarılır, çünkü KDV işletmenin parası değildir: 165 ÷ 1,20 = 137,50 ₺; kâr 22,50 ₺.
 
 ## 1. Projeyi 30 saniyede anlat
 
 "Projemin adı İnşaat Malzemeleri Stok Takip Otomasyonu. İnşaat malzemesi satan bir işletmenin stok,
 satış ve veresiye takibini yapıyor.
-Buradaki asıl zorluk ürünlerin farklı ölçülerle satılması: çimento torbayla, demir kiloyla, seramik kutuyla.
+Buradaki asıl zorluk ürünlerin farklı ölçülerle satılması: seramik kutuyla ya da m² ile, yapıştırıcı torbayla, süpürgelik boyla.
 Bunu kalıtım ve çok biçimlilikle çözdüm. Ayrıca ML.NET ile geçmiş satışlardan önümüzdeki 30 günü tahmin edip
 sipariş öneriyor."
 
@@ -43,17 +43,17 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 | # | Yap | Söyle |
 |---|---|---|
 | 1 | Ana ekranı göster | "Veriler örnektir. Kritik stoğa düşen ürünler sağda." |
-| 2 | **Ürünler ve stok** → aramaya `cimento` yaz | "Türkçe karakter yazmadan da buluyor. Stok üç birimle gösteriliyor." |
-| 3 | **Hızlı satış** → `portland` yaz, Enter → birimi `palet` yap | "1 palet = 40 torba; stoktan 40 torba düşecek." |
+| 2 | **Ürünler ve stok** → aramaya `supurgelik` yaz | "Türkçe karakter yazmadan da buluyor. Stok hem boy hem paket olarak gösteriliyor." |
+| 3 | **Hızlı satış** → `yapistiricisi gri` yaz, Enter → birimi `palet` yap | "1 palet = 50 torba; stoktan 50 torba düşecek." |
 | 4 | `yer ser` yaz, Enter → birim `m²`, miktar `20` | "Kutu bölünmez: 20 m² için 14 kutu satılıyor. Burada override var." |
-| 5 | Seramiğin miktarına `0` yaz, `Esc` ile geri al. Çimentonun birimini `torba` yapıp `1,5` yaz, sonra yine 1 palet yap | "Hatalı girişi hücreden çıkmadan yakalıyor. Çimento yarım satılmaz; bu kural ürünün kendi sınıfında." |
+| 5 | Seramiğin miktarına `0` yaz, `Esc` ile geri al. Yapıştırıcının birimini `torba` yapıp `1,5` yaz, sonra yine 1 palet yap | "Hatalı girişi hücreden çıkmadan yakalıyor. Torba yarım satılmaz; bu kural ürünün kendi sınıfında." |
 | 6 | **Veresiye** seç, müşteri seçmeden tamamla | "Müşteri seçmelisin diyor; sepet kaybolmuyor." |
 | 7 | `Örnek İnşaat` seç, tamamla, fişi aç | "Rapor XtraReports ile. PDF'e çevrilebilir." |
 | 8 | **Müşteriler** → Ekstre | "Borç, sattığım tutar kadar arttı." |
 | 9 | **Satışlar** → satışı iptal et, neden yaz | "Silinmedi. Üstü çizildi, nedeni yazıldı." |
 | 10 | **Stok hareketleri** | "İptal, artı yönde ters kayıt olarak burada." |
-| 11 | **Ürünler ve stok** → Portland Çimento → **Stok kartı** | "Stok sayı olarak tutulmuyor, bu satırların toplamı. Yanlış giriş de buradan ters kayıtla iptal ediliyor." |
-| 12 | **Ürünler ve stok** → **Toplu zam** → Demir, %10. Sonra eski bir demir satışının fişini aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
+| 11 | **Ürünler ve stok** → Seramik Yapıştırıcısı Gri → **Stok kartı** | "Stok sayı olarak tutulmuyor, bu satırların toplamı. Yanlış giriş de buradan ters kayıtla iptal ediliyor." |
+| 12 | **Ürünler ve stok** → **Toplu zam** → Kalekim, %10. Sonra **Satışlar**'dan 7. adımdaki fişi aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
 | 13 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
 | 14 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
 | 15 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
@@ -64,8 +64,8 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 |---|---|---|
 | **Kapsülleme** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs), [Satis.cs](../src/YapiStok.Core/Varliklar/Satis.cs) | Fiyat eksi olamaz, çünkü `set` içinde kontrol var. `OrtalamaMaliyet` `private set`. Satış satırları dışarıya salt okunur verilir. |
 | **Kalıtım** | [DemirUrun.cs](../src/YapiStok.Core/Varliklar/DemirUrun.cs) | Ad, fiyat, KDV gibi ortak alanlar `Urun`'da. Demir yalnızca çap ve boyu ekler. |
-| **Soyut sınıf** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) | "Ürün" diye bir şey satılmaz; çimento, demir satılır. O yüzden `new Urun()` yazılamaz. |
-| **Çok biçimlilik** | [SeramikUrun.cs](../src/YapiStok.Core/Varliklar/SeramikUrun.cs) | `AnaBirimeCevir` tek çağrı; demirde kiloya çevirir, seramikte tam kutuya yuvarlar, çimentoda yarım torbayı reddeder. Satış kodunda `if (demir ise)` yok. |
+| **Soyut sınıf** | [Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) | "Ürün" diye bir şey satılmaz; seramik, boya satılır. O yüzden `new Urun()` yazılamaz. |
+| **Çok biçimlilik** | [SeramikUrun.cs](../src/YapiStok.Core/Varliklar/SeramikUrun.cs) | `AnaBirimeCevir` tek çağrı; seramikte tam kutuya yuvarlar, yapıştırıcıda yarım torbayı reddeder, demirde kiloya çevirir. Satış kodunda `if (seramik ise)` yok. |
 | **Interface** | [ITahminMotoru.cs](../src/YapiStok.Core/Arayuzler/ITahminMotoru.cs) | ML.NET ve basit ortalama aynı sözleşmeyi uygular; servis hangisi olduğunu bilmez. |
 | **Generic** | [Repository.cs](../src/YapiStok.Data/Depolar/Repository.cs), [TemelListeSayfasi.cs](../src/YapiStok.UI/Ortak/TemelListeSayfasi.cs) | Tek `Repository<T>` bütün tablolara yeter. Arama ve Excel bir kez yazıldı. |
 | **Koleksiyonlar** | [SatisServisi.cs](../src/YapiStok.Business/Servisler/SatisServisi.cs) | Sepet `List`, kalan stok `Dictionary` (ürün → miktar). |
@@ -86,7 +86,7 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 - **Ne yapıyor?** Ürünün son bir yıldaki günlük satışına bakıp önümüzdeki 30 günü tahmin ediyor. Öneri = beklenen satış + kritik stok − eldeki stok.
 - **Hangi algoritma?** ML.NET'in SSA yöntemi. Satış geçmişini eğilim, tekrar eden düzen ve gürültü olarak ayırıyor; ilk ikisini ileri taşıyor.
 - **Doğru mu, nereden biliyorsun?** Geri testle: son 30 günü modelden saklıyorum, tahmin ettirip gerçekle karşılaştırıyorum. Aynı şeyi basit ortalamaya da yaptırıyorum; hangisi az saptıysa o kullanılıyor.
-- **Sonuç ne?** 25 Aralık'ta üretilen örnek veride 12 ürünün 9'unda ML.NET daha iyiydi; sapma üründen ürüne %3 ile %50 arasında değişti. Sunum günü rakamlar değişir, ekrandakini söyle.
+- **Sonuç ne?** 27 Aralık'ta üretilen örnek veride 12 ürünün 11'inde ML.NET daha iyiydi; seçilen yöntemin sapması üründen ürüne %0,1 ile %52,5 arasında değişti. Sunum günü rakamlar değişir, ekrandakini söyle.
 - **Sınırı ne?** Veri uydurma ve haftalık düzeni ben koydum; bu sonuç gerçek işletmede aynı başarıyı kanıtlamaz. Ayrıca stok bittiği günlerde satış 0 görünür, model talebi düşük sanabilir.
 
 ## 5. Hocanın sorabilecekleri
@@ -124,6 +124,10 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 **Neden `double` değil `decimal`?** `double` ikilik sistemde tutulduğu için 0,1 gibi sayıları tam saklayamaz, para hesabında kuruş kayar.
 
 **Zam yapınca eski satışlar değişir mi?** Hayır. Ürün adı, fiyat ve maliyet satış anında satıra kopyalanıyor. Ürünün adını değiştirsen bile eski fişte eski adı kalır.
+
+**Ürünlerin arasında demir yok, `DemirUrun` neden var?** Program tek bir dükkâna bağlı değil; demir satan işletme **Yeni ürün → Tür: Demir** ile ekler. Üçüncü bir tür, satış koduna dokunmadan yeni davranış eklenebildiğini de gösteriyor.
+
+**Kategori ile ürün türü farkı?** Kategori yalnızca gruplama; kullanıcı istediğini açar. Tür ise davranıştır ve koddaki sınıftır: birimin nasıl çevrileceğini o belirler.
 
 **Demirin boyunu nasıl hesapladın?** Metre ağırlığı = çap² ÷ 162. Ø12 için 12 metrelik boy yaklaşık 10,67 kg; 20 ton 1.875 boy eder.
 
