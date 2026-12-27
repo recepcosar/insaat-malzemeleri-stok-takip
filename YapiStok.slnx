@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/YapiStok.UI/YapiStok.UI.csproj" />
+    <Project Path="src/YapiStok.UI/YapiStok.UI.csproj" DefaultStartup="true" />
     <Project Path="src/YapiStok.Business/YapiStok.Business.csproj" />
     <Project Path="src/YapiStok.Core/YapiStok.Core.csproj" />
     <Project Path="src/YapiStok.Data/YapiStok.Data.csproj" />
