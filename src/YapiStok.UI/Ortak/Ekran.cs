@@ -31,8 +31,9 @@ public static class Ekran
     /// <summary>
     /// Formların servis çağırdığı tek kapı. İş kuralı hatasını (stok yetersiz, limit aşıldı…) uyarı olarak gösterir;
     /// beklenmeyen hatayı ayrı ele alır. İşlem başarılıysa true döner.
+    /// <paramref name="uyariGoster"/> verilirse uyarı kutu açılmadan orada gösterilir (giriş ekranı böyle kullanır).
     /// </summary>
-    public static bool Dene(Action islem)
+    public static bool Dene(Action islem, Action<string>? uyariGoster = null)
     {
         try
         {
@@ -42,7 +43,8 @@ public static class Ekran
         }
         catch (IsKuraliHatasi hata)
         {
-            XtraMessageBox.Show(hata.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (uyariGoster is not null) uyariGoster(hata.Message);
+            else XtraMessageBox.Show(hata.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         catch (Exception hata)
         {

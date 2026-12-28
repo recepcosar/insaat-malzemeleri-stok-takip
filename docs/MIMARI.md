@@ -159,6 +159,8 @@ classDiagram
         #AramaMetni(satir)* string }
     class TemelKartFormu { <<abstract>>
         #KaydetIslemi()* }
+    class TemelGirisFormu { <<abstract>>
+        #TamamIslemi()* }
 
     ITahminMotoru <|.. MlNetTahminMotoru
     ITahminMotoru <|.. OrtalamaTahminMotoru
@@ -171,5 +173,6 @@ classDiagram
     TemelListeSayfasi~T~ <|-- UrunlerSayfasi
     TemelListeSayfasi~T~ <|-- SatislarSayfasi
     TemelKartFormu <|-- UrunFormu
-    TemelKartFormu <|-- GirisFormu
+    TemelGirisFormu <|-- GirisFormu
+    TemelGirisFormu <|-- IlkKurulumFormu
 ```

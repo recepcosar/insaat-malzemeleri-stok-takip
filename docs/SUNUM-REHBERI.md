@@ -135,6 +135,8 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 
 **Formları neden tasarımcıyla yapmadın?** Ekranların çoğu ortak bir ata sınıftan türüyor. Generic ve soyut ata sınıflarda tasarımcı çalışmaz; kodla kurunca ortak kısım tek yerde kaldı.
 
+**Giriş ekranındaki tuğla duvar resim mi?** Hayır, kodla çiziliyor. `Panel`'den türettim, `OnPaint` metodunu `override` ettim; iç içe iki döngü tuğlaları sıra sıra çiziyor ([TuglaDuvarPaneli.cs](../src/YapiStok.UI/Ortak/TuglaDuvarPaneli.cs)). Giriş ve ilk kurulum pencereleri aynı soyut sınıftan türüyor, yalnızca kutuları farklı.
+
 **DevExpress'ten neler kullandın?** GridControl, LayoutControl, AccordionControl, ChartControl (çubuk, çizgi, pasta), skin (tema), SearchLookUpEdit, SpinEdit, XtraMessageBox ve XtraReports.
 
 **Tema nasıl çalışıyor?** [Temalar.cs](../src/YapiStok.UI/Ortak/Temalar.cs) içinde bir `Dictionary<string, Action>` var: adın karşısında çalışacak metot duruyor. Seçim `appsettings.json` dosyasına yazılıyor, program aynı temayla açılıyor.

@@ -1,4 +1,6 @@
 using DevExpress.LookAndFeel;
+using DevExpress.Utils.Frames;
+using DevExpress.XtraEditors;
 
 namespace YapiStok.UI.Ortak;
 
@@ -22,4 +24,12 @@ public static class Temalar
     /// <summary>Tanınmayan bir ad gelirse (ayar dosyası elle bozulmuşsa) varsayılan temayı kullanır.</summary>
     public static void Uygula(string ad)
         => (Liste.GetValueOrDefault(ad) ?? Liste[Varsayilan])();
+
+    /// <summary>Bir pencereyi, programın teması ne olursa olsun yeni görünümle açar. Koyu temada koyu kalır.</summary>
+    public static void ModernGorunum(XtraForm pencere)
+    {
+        bool koyu = FrameHelper.IsDarkSkin(UserLookAndFeel.Default);
+        pencere.LookAndFeel.UseDefaultLookAndFeel = false;
+        pencere.LookAndFeel.SetSkinStyle(koyu ? SkinSvgPalette.WXI.Darkness : SkinSvgPalette.WXI.Default);
+    }
 }
