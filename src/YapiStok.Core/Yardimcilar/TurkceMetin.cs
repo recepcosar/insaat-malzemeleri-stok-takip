@@ -19,4 +19,9 @@ public static class TurkceMetin
             sonuc.Append(Karsiliklar.TryGetValue(harf, out char karsilik) ? karsilik : char.ToLowerInvariant(harf));
         return sonuc.ToString();
     }
+
+    /// <summary>Aranan kelimelerin hepsi metinde geçiyor mu? Sıra önemli değil: "gri yapistirici" → "Seramik Yapıştırıcısı Gri".</summary>
+    /// <param name="sadeMetin">Önceden <see cref="Sadelestir"/> ile sadeleştirilmiş metin.</param>
+    public static bool Eslesiyor(string sadeMetin, string? aranan)
+        => Sadelestir(aranan).Split(' ', StringSplitOptions.RemoveEmptyEntries).All(kelime => sadeMetin.Contains(kelime));
 }

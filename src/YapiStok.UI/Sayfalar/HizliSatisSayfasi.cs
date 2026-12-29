@@ -121,10 +121,7 @@ public class HizliSatisSayfasi : TemelSayfa
     });
 
     private void UrunleriFiltrele()
-    {
-        string aranan = TurkceMetin.Sadelestir(_arama.Text);
-        _urunKontrol.DataSource = _urunler.Where(u => u.AramaMetni.Contains(aranan)).ToList();
-    }
+        => _urunKontrol.DataSource = _urunler.Where(u => TurkceMetin.Eslesiyor(u.AramaMetni, _arama.Text)).ToList();
 
     private void SepeteEkle()
     {

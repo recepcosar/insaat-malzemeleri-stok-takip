@@ -72,6 +72,14 @@ public class UrunTestleri
     [InlineData("ığüşöç", "igusoc")]
     public void Turkce_sadelestirme(string metin, string beklenen) => Assert.Equal(beklenen, TurkceMetin.Sadelestir(metin));
 
+    [Theory(DisplayName = "Aramada kelimelerin sırası önemli değil, hepsi geçmeli")]
+    [InlineData("gri yapistirici", true)]
+    [InlineData("Yapıştırıcısı  GRİ", true)]
+    [InlineData("", true)]
+    [InlineData("beyaz yapistirici", false)]
+    public void Kelime_kelime_arama(string aranan, bool beklenen)
+        => Assert.Equal(beklenen, TurkceMetin.Eslesiyor(TurkceMetin.Sadelestir("Seramik Yapıştırıcısı Gri 25 kg"), aranan));
+
     [Fact(DisplayName = "Şifre açık halde saklanmaz, doğru şifre tanınır")]
     public void Sifre_ozetlenir()
     {

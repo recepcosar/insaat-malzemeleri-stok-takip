@@ -88,8 +88,7 @@ public abstract class TemelListeSayfasi<T> : TemelSayfa where T : class
 
     private void Filtrele()
     {
-        string aranan = TurkceMetin.Sadelestir(_arama.Text);
-        var gorunenler = _veri.Where(x => AramaMetni(x).Contains(aranan)).ToList();
+        var gorunenler = _veri.Where(x => TurkceMetin.Eslesiyor(AramaMetni(x), _arama.Text)).ToList();
         int satir = Gorunum.FocusedRowHandle;
         Kontrol.DataSource = gorunenler;
         if (satir > 0 && satir < gorunenler.Count) Gorunum.FocusedRowHandle = satir;
