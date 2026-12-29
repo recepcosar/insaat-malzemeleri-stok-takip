@@ -39,7 +39,7 @@ public class SatisFisiRaporu : TemelRapor
         Yazi(Alt, kdv.ToString(Ekran.ParaBicimi), 610, 36, 130, saga: true);
         Yazi(Alt, "GENEL TOPLAM", 410, 62, 200, 32, 12, kalin: true, saga: true);
         Yazi(Alt, satis.ToplamTutar.ToString(Ekran.ParaBicimi), 610, 62, 130, 32, 12, kalin: true, saga: true);
-        Yazi(Alt, $"{Ekran.ProgramAdi} – okul projesi çıktısıdır, mali değeri yoktur.", 0, 110, Genislik, 20, 8);
+        Yazi(Alt, "Bu belge bilgi amaçlıdır, mali değeri yoktur.", 0, 110, Genislik, 20, 8);
     }
 
     /// <summary>"40 torba" ya da birim çevrildiyse "20 m² (14 kutu)".</summary>

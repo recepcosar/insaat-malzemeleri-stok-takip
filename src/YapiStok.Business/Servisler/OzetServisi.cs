@@ -41,7 +41,6 @@ public class OzetServisi(IIsBirimiFabrikasi fabrika, Oturum oturum, UrunServisi 
             isBirimi.Repository<CariHareket>().Sorgu().Sum(h => h.Tutar),
             Oturum.Kullanici.MaliyetGorebilir ? urunListesi.Sum(u => u.StokDegeri ?? 0) : null,
             urunListesi.Where(u => u.Kritik).OrderBy(u => u.Stok).ToList(),
-            son30, enCok, kategoriler,
-            isBirimi.Repository<Satis>().Sorgu().Any(s => s.FisNo.StartsWith(OrnekVeriServisi.FisOnEki)));
+            son30, enCok, kategoriler);
     }
 }

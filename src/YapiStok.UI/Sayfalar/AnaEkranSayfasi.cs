@@ -1,4 +1,3 @@
-using DevExpress.LookAndFeel;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
@@ -10,7 +9,6 @@ namespace YapiStok.UI.Sayfalar;
 public class AnaEkranSayfasi : TemelSayfa
 {
     private readonly TableLayoutPanel _kartlar = new() { Dock = DockStyle.Top, Height = Ekran.Px(104), RowCount = 1 };
-    private readonly LabelControl _uyari = Ekran.Etiket("");
     private readonly SimpleButton _ornekVeri;
     private readonly ChartControl _grafik = new() { Dock = DockStyle.Fill };
     private readonly ChartControl _pasta = new() { Dock = DockStyle.Fill };
@@ -22,11 +20,7 @@ public class AnaEkranSayfasi : TemelSayfa
 
     public AnaEkranSayfasi(Uygulama uygulama) : base(uygulama, "Ana ekran")
     {
-        _uyari.Dock = DockStyle.Top;
-        _uyari.Appearance.ForeColor = DXSkinColors.ForeColors.Warning;
-        _uyari.Padding = new Padding(0, 0, 0, Ekran.Px(8));
-
-        _ornekVeri = Ekran.Dugme("Örnek veri yükle (sunum için uydurma 1 yıllık veri)", "chart/chart", OrnekVeriYukle);
+        _ornekVeri = Ekran.Dugme("Örnek veri yükle", "chart/chart", OrnekVeriYukle);
         _ornekVeri.Dock = DockStyle.Top;
         _ornekVeri.Visible = false;
 
@@ -57,7 +51,6 @@ public class AnaEkranSayfasi : TemelSayfa
         Controls.Add(alt);
         Controls.Add(_kartlar);
         Controls.Add(_ornekVeri);
-        Controls.Add(_uyari);
     }
 
     public override void Yenile() => Ekran.Dene(() =>
@@ -69,8 +62,6 @@ public class AnaEkranSayfasi : TemelSayfa
         PastayiCiz(ozet.KategoriSatislari);
         _kritikler.DataSource = ozet.KritikUrunler;
         _enCokSatanlar.DataSource = ozet.EnCokSatanlar;
-        _uyari.Text = ozet.OrnekVeriVar ? "Bu ekrandaki veriler sunum için üretilmiş ÖRNEK veridir; gerçek bir işletmeye ait değildir." : "";
-        _uyari.Visible = ozet.OrnekVeriVar;
         _ornekVeri.Visible = Uygulama.Oturum.Kullanici.Yonetebilir && Uygulama.OrnekVeri.Yuklenebilir();
     });
 
@@ -143,7 +134,7 @@ public class AnaEkranSayfasi : TemelSayfa
 
     private void OrnekVeriYukle()
     {
-        if (!Ekran.Onayla("12 ürün, 5 müşteri ve 1 yıllık UYDURMA satış eklenecek. Kendi eklediğin ürünler değişmez. Devam edilsin mi?")) return;
+        if (!Ekran.Onayla("Programı denemek için 12 örnek ürün, 12 müşteri ve 1 yıllık satış eklenecek.\nKendi eklediğin kayıtlar değişmez. Devam edilsin mi?")) return;
         if (Ekran.Dene(() => Uygulama.OrnekVeri.Yukle())) Yenile();
     }
 }
