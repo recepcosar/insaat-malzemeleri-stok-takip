@@ -80,7 +80,7 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
 
             foreach (var m in musteriler.Where(m => borclar[m] > 0 && rastgele.NextDouble() < 0.03))
             {
-                decimal odenen = Math.Round(borclar[m] * (decimal)(0.4 + rastgele.NextDouble() * 0.5), 2);
+                decimal odenen = Math.Round(borclar[m] * (decimal)(0.4 + rastgele.NextDouble() * 0.5), 2, MidpointRounding.AwayFromZero);
                 borclar[m] -= odenen;
                 isBirimi.Repository<CariHareket>().Ekle(CariHareket.Tahsilat(m, odenen, Yapan, "Elden ödeme", tarih.AddHours(17)));
             }

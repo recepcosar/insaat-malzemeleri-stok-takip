@@ -22,7 +22,7 @@ public class StokServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
         var urun = isBirimi.Repository<Urun>().Getir(urunId);
 
         decimal anaMiktar = urun.AnaBirimeCevir(miktar, birim);
-        decimal anaMaliyet = Math.Round(miktar * birimMaliyet / anaMiktar, 4); // ton fiyatından kg fiyatına
+        decimal anaMaliyet = Math.Round(miktar * birimMaliyet / anaMiktar, 4, MidpointRounding.AwayFromZero); // ton fiyatından kg fiyatına
 
         urun.MaliyetiGuncelle(EldekiStok(isBirimi, urunId), anaMiktar, anaMaliyet);
         isBirimi.Repository<StokHareketi>().Ekle(new MalGirisi(urun, anaMiktar, anaMaliyet, KullaniciAdi, aciklama));

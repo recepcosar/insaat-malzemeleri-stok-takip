@@ -35,7 +35,7 @@ public class UrunServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServi
         return new UrunOzeti(urun.Id, urun.Ad, urun.Kategori?.Ad ?? "", urun.TurAdi, stok, urun.AnaBirim, aciklama,
             urun.KritikStok, urun.SatisFiyati,
             maliyetGorur ? urun.OrtalamaMaliyet : null,
-            maliyetGorur ? Math.Round(stok * urun.OrtalamaMaliyet, 2) : null,
+            maliyetGorur ? Math.Round(stok * urun.OrtalamaMaliyet, 2, MidpointRounding.AwayFromZero) : null,
             urun.Aktif, TurkceMetin.Sadelestir($"{urun.Ad} {urun.Kategori?.Ad}"));
     }
 
