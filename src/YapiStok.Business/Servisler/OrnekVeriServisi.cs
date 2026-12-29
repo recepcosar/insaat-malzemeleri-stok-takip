@@ -6,19 +6,18 @@ using YapiStok.Core.Yardimcilar;
 namespace YapiStok.Business.Servisler;
 
 /// <summary>
-/// Sunum için UYDURMA bir yıllık veri üretir. Gerçek dükkân verisi değildir;
-/// fiş numaraları "ORNEK-" ile başlar ve ana ekranda uyarı görünür.
+/// Programı denemek için son bir yılın kayıtlarını üretir; gerçek bir işletmenin verisi değildir.
+/// Dükkânın bir yılını gün gün oynatır: sabah eksilen mal gelir, gün içinde müşteriler alışveriş yapar, cuma günleri borç ödenir.
+/// Ürünler, müşteriler ve işler <see cref="OrnekKatalog"/> içindedir.
 /// </summary>
 public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelServis(fabrika, oturum)
 {
-    public const string FisOnEki = "ORNEK-";
-    private const string Yapan = "örnek";
+    private const int GunSayisi = 365;
 
-    /// <summary>Ürün, günlük ortalama satış, alış maliyeti ve yazın satışın ne kadar arttığı.
-    /// SonAylardaAzMal: kritik stok uyarısı görülebilsin diye bu ürünlere azar azar mal gelir.</summary>
-    private record UrunTarifi(Urun Urun, double GunlukTalep, decimal Maliyet, double YazEtkisi, bool SonAylardaAzMal = false);
+    /// <summary>Fiyatlar üç ayda bir zamlanır: yılın başında bugünkünün %78'i, sonunda bugünkü fiyat.</summary>
+    private static readonly decimal[] DonemFiyatlari = [0.78m, 0.86m, 0.93m, 1m];
 
-    /// <summary>Örnek veri bir kez yüklenir. Kullanıcının kendi satışları engel değildir: örnek fişler "ORNEK-" ile ayrılır.</summary>
+    /// <summary>Örnek veri bir kez yüklenir.</summary>
     public bool Yuklenebilir()
     {
         using var isBirimi = Fabrika.Oku();
@@ -26,69 +25,131 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
     }
 
     private static bool Yuklenmis(IIsBirimi isBirimi)
-        => isBirimi.Repository<Satis>().Sorgu().Any(s => s.FisNo.StartsWith(FisOnEki));
+        => isBirimi.Repository<Urun>().Sorgu().Any(u => u.Ad == OrnekKatalog.IlkUrun);
 
-    /// <param name="tohum">Aynı tohum, aynı gün için hep aynı veriyi üretir.</param>
-    /// <param name="bugun">Verinin bittiği gün; boşsa bugün.</param>
-    public void Yukle(int tohum = 2026, DateTime? bugun = null)
+    /// <param name="tohum">Aynı tohum ve aynı an hep aynı veriyi üretir.</param>
+    /// <param name="simdi">Verinin bittiği an; boşsa şu an. Bundan sonrasına kayıt yazılmaz.</param>
+    public void Yukle(int tohum = 2026, DateTime? simdi = null)
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "örnek veri yükleme");
         using var isBirimi = Fabrika.Yaz();
         if (Yuklenmis(isBirimi)) throw new IsKuraliHatasi("Örnek veri zaten yüklenmiş.");
 
         var rastgele = new Random(tohum);
-        List<UrunTarifi> tarifler = UrunleriEkle(isBirimi);
-        List<Musteri> musteriler = MusterileriEkle(isBirimi);
-        var stok = new Dictionary<Urun, decimal>();
+        List<UrunTarifi> urunler = UrunleriEkle(isBirimi);
+        List<MusteriTarifi> musteriler = OrnekKatalog.Musteriler();
+        foreach (var m in musteriler) isBirimi.Repository<Musteri>().Ekle(m.Musteri);
+        List<IsTarifi> isler = OrnekKatalog.Isler(urunler);
 
-        DateTime sonGun = (bugun ?? DateTime.Today).Date;
-        DateTime ilkGun = sonGun.AddDays(-365);
-        foreach (var t in tarifler) MalGetir(isBirimi, t, ilkGun, stok);
+        var stok = urunler.ToDictionary(u => u, _ => 0m);
+        var borc = musteriler.ToDictionary(m => m, _ => 0m);
+        var bugunkuFiyat = urunler.ToDictionary(u => u, u => u.Urun.SatisFiyati);
+        List<string> kayitliFisler = isBirimi.Repository<Satis>().Sorgu().Select(s => s.FisNo).ToList();
 
-        var borclar = musteriler.ToDictionary(m => m, _ => 0m);
-        int fis = 0;
-        for (int gun = 0; gun < 365; gun++)
+        DateTime son = simdi ?? DateTime.Now, ilkGun = son.Date.AddDays(-GunSayisi);
+        for (int gun = 0; gun <= GunSayisi; gun++)
         {
             DateTime tarih = ilkGun.AddDays(gun);
-            if (tarih.DayOfWeek == DayOfWeek.Sunday) continue; // pazar kapalı
+            decimal donem = DonemFiyatlari[gun / 92];
+            foreach (var u in urunler) u.Urun.SatisFiyati = Yuvarla(bugunkuFiyat[u] * donem, 5);
 
-            foreach (var t in tarifler)
+            DateTime acilis = tarih.AddHours(8);
+            if (Kapali(tarih) || acilis > son) continue;
+
+            foreach (var u in urunler) MalGetir(u, gun, acilis, donem);
+
+            string fisOnEki = $"S{tarih:yyyyMMdd}-";
+            int fis = kayitliFisler.Count(f => f.StartsWith(fisOnEki)); // kullanıcının o günkü fişlerinden sonra devam eder
+            foreach (var (isi, saat) in GununMusterileri(tarih))
+                if (saat <= son && SatisYap(isi, saat, $"{fisOnEki}{fis + 1:0000}")) fis++;
+
+            if (tarih.Day == 15) FireYaz(tarih.AddHours(18));
+            if (tarih.DayOfWeek == DayOfWeek.Friday) TahsilatlariAl(tarih);
+        }
+        isBirimi.Kaydet();
+
+        // ---- Bir günün adımları (yerel fonksiyonlar yukarıdaki değişkenleri kullanır) ----
+
+        // Kritik stoğun altına inen ürüne sabah mal gelir.
+        void MalGetir(UrunTarifi u, int gun, DateTime saat, decimal donem)
+        {
+            decimal? az = gun >= 290 ? u.AzSiparis : null;
+            if (stok[u] >= (az is null ? u.Urun.KritikStok : u.Urun.KritikStok / 4)) return;
+
+            decimal miktar = az ?? u.Siparis, maliyet = Yuvarla(u.Maliyet * donem, 1);
+            u.Urun.MaliyetiGuncelle(stok[u], miktar, maliyet);
+            isBirimi.Repository<StokHareketi>().Ekle(new MalGirisi(u.Urun, miktar, maliyet, KullaniciAdi, "Tedarikçiden alım", saat));
+            stok[u] += miktar;
+        }
+
+        // Her iş için gelen müşteri sayısı = ortalama × mevsim × haftanın günü; saat sırasıyla.
+        List<(IsTarifi Is, DateTime Saat)> GununMusterileri(DateTime tarih)
+        {
+            var gelenler = new List<(IsTarifi Is, DateTime Saat)>();
+            foreach (var isi in isler)
             {
-                decimal miktar = GunlukMiktar(t, tarih, rastgele);
-                if (miktar <= 0) continue;
-                bool azMal = t.SonAylardaAzMal && gun >= 290;
-                decimal altSinir = azMal ? 0 : t.Urun.KritikStok;
-                if (stok[t.Urun] < miktar + altSinir) MalGetir(isBirimi, t, tarih, stok, azMal);
-                if (stok[t.Urun] < miktar) continue;
-
-                Musteri? musteri = rastgele.NextDouble() < 0.35 ? musteriler[rastgele.Next(musteriler.Count)] : null;
-                decimal tutar = miktar * t.Urun.SatisFiyati;
-                bool veresiye = musteri is { VeresiyeIzni: true } && borclar[musteri] + tutar <= musteri.RiskLimiti;
-                var odeme = veresiye ? OdemeTuru.Veresiye : rastgele.NextDouble() < 0.5 ? OdemeTuru.Nakit : OdemeTuru.Kart;
-
-                var satis = new Satis($"{FisOnEki}{++fis:00000}", odeme, Yapan, musteri, tarih.AddHours(8 + rastgele.NextDouble() * 10));
-                var satir = satis.SatirEkle(t.Urun, miktar, t.Urun.AnaBirim);
-                stok[t.Urun] -= satir.AnaMiktar;
-                isBirimi.Repository<Satis>().Ekle(satis);
-                isBirimi.Repository<StokHareketi>().Ekle(new SatisCikisi(satis, t.Urun, satir.AnaMiktar, Yapan));
-                if (veresiye)
-                {
-                    borclar[musteri!] += satis.ToplamTutar;
-                    isBirimi.Repository<CariHareket>().Ekle(CariHareket.SatisBorcu(satis, musteri!, Yapan));
-                }
+                double mevsim = 1 + isi.YazEtkisi * Math.Cos(2 * Math.PI * (tarih.DayOfYear - 200) / 365); // zirve: temmuz ortası
+                double hafta = tarih.DayOfWeek switch { DayOfWeek.Monday => 1.4, DayOfWeek.Saturday => 0.7, _ => 1.0 };
+                int sayi = (int)(isi.GunlukMusteri * mevsim * hafta + rastgele.NextDouble());
+                for (int i = 0; i < sayi; i++) gelenler.Add((isi, tarih.AddHours(8.5 + rastgele.NextDouble() * 9)));
             }
+            return gelenler.OrderBy(g => g.Saat).ToList();
+        }
 
-            foreach (var m in musteriler.Where(m => borclar[m] > 0 && rastgele.NextDouble() < 0.03))
+        bool SatisYap(IsTarifi isi, DateTime saat, string fisNo)
+        {
+            var sepet = isi.Sepet(rastgele).Where(s => stok[s.Urun] >= s.Miktar).ToList(); // elde olmayan ürün satılmaz
+            if (sepet.Count == 0) return false;
+
+            // Yarısı kayıtlı müşteri, yarısı kapıdan gelen peşin müşteri. Seramik ustası seramik işine, boyacı boya işine gelir.
+            // Sık gelen müşteri listede sıklığı kadar tekrar eder, böylece seçilme ihtimali artar.
+            var uygunlar = musteriler.Where(m => m.Alan == isi.Alan || m.Alan == Alan.Genel)
+                                     .SelectMany(m => Enumerable.Repeat(m, m.Siklik)).ToList();
+            MusteriTarifi? alici = rastgele.NextDouble() < 0.5 ? uygunlar[rastgele.Next(uygunlar.Count)] : null;
+            decimal tutar = sepet.Sum(s => s.Miktar * s.Urun.Urun.SatisFiyati);
+            bool veresiye = alici is { Musteri.VeresiyeIzni: true } && rastgele.NextDouble() < 0.7
+                            && borc[alici] + tutar <= alici.Musteri.RiskLimiti;
+            var odeme = veresiye ? OdemeTuru.Veresiye : rastgele.NextDouble() < 0.4 ? OdemeTuru.Nakit : OdemeTuru.Kart;
+
+            var satis = new Satis(fisNo, odeme, KullaniciAdi, alici?.Musteri, saat);
+            foreach (var (u, miktar) in sepet)
             {
-                decimal odenen = Math.Round(borclar[m] * (decimal)(0.4 + rastgele.NextDouble() * 0.5), 2, MidpointRounding.AwayFromZero);
-                borclar[m] -= odenen;
-                isBirimi.Repository<CariHareket>().Ekle(CariHareket.Tahsilat(m, odenen, Yapan, "Elden ödeme", tarih.AddHours(17)));
+                satis.SatirEkle(u.Urun, miktar, u.Urun.AnaBirim);
+                isBirimi.Repository<StokHareketi>().Ekle(new SatisCikisi(satis, u.Urun, miktar, KullaniciAdi));
+                stok[u] -= miktar;
+            }
+            isBirimi.Repository<Satis>().Ekle(satis);
+            if (!veresiye) return true;
+
+            borc[alici!] += satis.ToplamTutar;
+            isBirimi.Repository<CariHareket>().Ekle(CariHareket.SatisBorcu(satis, alici!.Musteri, KullaniciAdi));
+            return true;
+        }
+
+        // Borçluların bir kısmı cuma günü öder; yuvarlak tutar verir, az kaldıysa hesabı kapatır.
+        void TahsilatlariAl(DateTime tarih)
+        {
+            foreach (var m in musteriler.Where(m => borc[m] > 0))
+            {
+                DateTime saat = tarih.AddHours(15 + rastgele.NextDouble() * 3);
+                if (rastgele.NextDouble() > 0.4 || saat > son) continue;
+                decimal odenen = Math.Floor(borc[m] * (decimal)(0.4 + rastgele.NextDouble() * 0.6) / 500) * 500;
+                if (borc[m] < 5000) odenen = borc[m];
+                borc[m] -= odenen;
+                string aciklama = m.Alan == Alan.Genel ? "Havale" : "Elden ödeme";
+                isBirimi.Repository<CariHareket>().Ekle(CariHareket.Tahsilat(m.Musteri, odenen, KullaniciAdi, aciklama, saat));
             }
         }
 
-        if (stok[tarifler[0].Urun] >= 2)
-            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(tarifler[0].Urun, 2, Yapan, "Kırık kutu", sonGun.AddDays(-4)));
-        isBirimi.Kaydet();
+        // Ayda bir küçük bir fire: seramik kırılır, torba yırtılır.
+        void FireYaz(DateTime saat)
+        {
+            UrunTarifi u = urunler[rastgele.Next(urunler.Count)];
+            if (stok[u] < 1 || saat > son) return;
+            string neden = u.Urun is SeramikUrun ? "Kırık kutu" : u.Urun.AnaBirim == "torba" ? "Torba yırtıldı" : "Taşırken hasar gördü";
+            isBirimi.Repository<StokHareketi>().Ekle(new FireCikisi(u.Urun, 1, KullaniciAdi, neden, saat));
+            stok[u] -= 1;
+        }
     }
 
     private static List<UrunTarifi> UrunleriEkle(IIsBirimi isBirimi)
@@ -104,25 +165,10 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
             isBirimi.Repository<Kategori>().Ekle(yeni);
             return yeni;
         }
-        List<Kategori> k = Kategori.Hazirlar.Select(BulVeyaEkle).ToList();
+        List<Kategori> kategoriler = Kategori.Hazirlar.Select(BulVeyaEkle).ToList();
         isBirimi.AraKaydet(); // ürünler kategori Id'sine ihtiyaç duyar
-        int seramik = k[0].Id, pvc = k[1].Id, boya = k[2].Id, kalekim = k[3].Id, derz = k[4].Id;
 
-        List<UrunTarifi> liste =
-        [
-            new(new SeramikUrun("Yer Seramiği Gri 60x60", seramik, 620m, 25, 1.44m), 7, 430m, 0.25),
-            new(new SeramikUrun("Duvar Seramiği Beyaz 30x60", seramik, 510m, 25, 1.62m), 6, 350m, 0.25),
-            new(new SeramikUrun("Granit Seramik Krem 60x120", seramik, 980m, 15, 1.44m), 4, 690m, 0.3),
-            new(new PaketliUrun("PVC Süpürgelik Beyaz 2,5 m", pvc, 95m, 60, "boy", "paket", 10), 22, 62m, 0.3),
-            new(new PaketliUrun("PVC Lambri Beyaz 3 m", pvc, 160m, 40, "boy", "paket", 8), 14, 108m, 0.2),
-            new(new PaketliUrun("PVC Boru Ø50 3 m", pvc, 135m, 30, "boy", "paket", 10), 10, 90m, 0.35, SonAylardaAzMal: true),
-            new(new PaketliUrun("İç Cephe Boyası Beyaz 15 L", boya, 1850m, 15, "kova", "koli", 2), 3, 1290m, 0.3, SonAylardaAzMal: true),
-            new(new PaketliUrun("Dış Cephe Boyası Beyaz 15 L", boya, 2350m, 10, "kova", "koli", 2), 2.5, 1650m, 0.7),
-            new(new PaketliUrun("Seramik Yapıştırıcısı Gri 25 kg", kalekim, 165m, 120, "torba", "palet", 50), 34, 110m, 0.45),
-            new(new PaketliUrun("Seramik Yapıştırıcısı Beyaz 25 kg", kalekim, 210m, 40, "torba", "palet", 50), 8, 142m, 0.35, SonAylardaAzMal: true),
-            new(new PaketliUrun("Derz Dolgu Beyaz 5 kg", derz, 120m, 30, "torba", "koli", 4), 9, 78m, 0.3),
-            new(new PaketliUrun("Derz Dolgu Gri 5 kg", derz, 125m, 25, "torba", "koli", 4), 7, 82m, 0.3)
-        ];
+        List<UrunTarifi> liste = OrnekKatalog.Urunler(kategoriler.Select(k => k.Id).ToList());
         var kayitliAdlar = isBirimi.Repository<Urun>().Sorgu().Select(u => u.Ad).ToHashSet();
         foreach (var t in liste)
         {
@@ -132,37 +178,11 @@ public class OrnekVeriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : Temel
         return liste;
     }
 
-    private static List<Musteri> MusterileriEkle(IIsBirimi isBirimi)
-    {
-        // Uydurma adlar: gerçek kişi ya da firma değildir.
-        List<Musteri> liste =
-        [
-            new("Örnek İnşaat Ltd.", "0500 000 00 01", true, 400_000),
-            new("Deneme Yapı Kooperatifi", "0500 000 00 02", true, 250_000),
-            new("Usta Ahmet (örnek)", "0500 000 00 03", true, 60_000),
-            new("Usta Çiğdem (örnek)", "0500 000 00 04", true, 40_000),
-            new("Şükrü Tadilat (örnek)", "0500 000 00 05")
-        ];
-        foreach (var m in liste) isBirimi.Repository<Musteri>().Ekle(m);
-        return liste;
-    }
+    /// <summary>Pazar günleri ve tarihi her yıl aynı olan resmî tatillerde dükkân kapalıdır.</summary>
+    private static bool Kapali(DateTime gun)
+        => gun.DayOfWeek == DayOfWeek.Sunday
+           || (gun.Month, gun.Day) is (1, 1) or (4, 23) or (5, 1) or (5, 19) or (7, 15) or (8, 30) or (10, 29);
 
-    /// <summary>Normalde yaklaşık bir aylık, azMal ise dört günlük mal getirir.</summary>
-    private static void MalGetir(IIsBirimi isBirimi, UrunTarifi t, DateTime tarih, Dictionary<Urun, decimal> stok, bool azMal = false)
-    {
-        decimal miktar = Math.Ceiling((decimal)t.GunlukTalep * (azMal ? 4 : 32) + (azMal ? 0 : t.Urun.KritikStok));
-        t.Urun.MaliyetiGuncelle(stok.GetValueOrDefault(t.Urun), miktar, t.Maliyet);
-        isBirimi.Repository<StokHareketi>().Ekle(new MalGirisi(t.Urun, miktar, t.Maliyet, Yapan, "Tedarikçiden alım", tarih.AddHours(7)));
-        stok[t.Urun] = stok.GetValueOrDefault(t.Urun) + miktar;
-    }
-
-    /// <summary>Talep = ortalama × mevsim × haftanın günü × rastgelelik. Bazı günler hiç satış olmaz.</summary>
-    private static decimal GunlukMiktar(UrunTarifi t, DateTime gun, Random rastgele)
-    {
-        if (rastgele.NextDouble() < 0.12) return 0;
-        double mevsim = 1 + t.YazEtkisi * Math.Cos(2 * Math.PI * (gun.DayOfYear - 200) / 365); // zirve: temmuz ortası
-        double hafta = gun.DayOfWeek switch { DayOfWeek.Monday => 1.35, DayOfWeek.Saturday => 0.7, _ => 1.0 };
-        double gurultu = 0.6 + rastgele.NextDouble() * 0.8;
-        return (decimal)Math.Round(t.GunlukTalep * mevsim * hafta * gurultu);
-    }
+    /// <summary>Tutarı verilen katına yuvarlar: 483,6 ₺ → 485 ₺.</summary>
+    private static decimal Yuvarla(decimal tutar, decimal kat) => Math.Round(tutar / kat, MidpointRounding.AwayFromZero) * kat;
 }

@@ -88,16 +88,20 @@ public class TahminTestleri
     public void Ornek_veri_her_gun_uygun(string gun)
     {
         using var o = new TestOrtami();
-        o.OrnekVeri.Yukle(bugun: DateTime.Parse(gun));
+        DateTime simdi = DateTime.Parse(gun).AddHours(14);
+        o.OrnekVeri.Yukle(simdi: simdi);
+        var satislar = o.Satislar.Listele(simdi.AddYears(-2), simdi.AddYears(1));
+        Assert.All(satislar, s => Assert.True(s.Tarih <= simdi && s.Tarih.DayOfWeek != DayOfWeek.Sunday)); // gelecekte ve pazar günü satış yok
+        Assert.True(satislar[0].Tarih >= simdi.AddDays(-3)); // veri güncel
         var urunler = o.Urunler.Listele();
 
         Assert.All(urunler, u => Assert.True(u.Stok >= 0));
         Assert.InRange(urunler.Count(u => u.Kritik), 1, 5);
-        // Sunumdaki satış: Örnek İnşaat'a veresiye 1 palet yapıştırıcı ve 20 m² seramik
+        // Sunumdaki satış: Kuzeytepe İnşaat'a veresiye 1 palet yapıştırıcı ve 20 m² seramik
         int Id(string ad) => urunler.Single(u => u.Ad.StartsWith(ad)).Id;
-        int musteri = o.Musteriler.Listele().Single(m => m.Ad.StartsWith("Örnek İnşaat")).Id;
+        int musteri = o.Musteriler.Listele().Single(m => m.Ad.StartsWith("Kuzeytepe")).Id;
         int satis = o.Satislar.SatisYap(OdemeTuru.Veresiye, musteri, [new(Id("Seramik Yapıştırıcısı Gri"), 1, "palet"), new(Id("Yer Seramiği"), 20, "m²")]);
-        Assert.Equal(16_930m, o.Satislar.Getir(satis).ToplamTutar);
+        Assert.Equal(27_930m, o.Satislar.Getir(satis).ToplamTutar);
     }
 
     [Fact(DisplayName = "Hiç satışı olmayan üründe program çökmez")]
