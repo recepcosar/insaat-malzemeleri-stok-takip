@@ -1,6 +1,6 @@
 # İnşaat Malzemeleri Stok Takip Otomasyonu (kod adı: YapiStok)
 
-Nesne Tabanlı Programlama dersi dönem projesi (bireysel). Sunum: 29.12.2026.
+Nesne Tabanlı Programlama dersi dönem projesi (bireysel). Sunum: 30.12.2026.
 Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesidir ve gerçek dükkân verisi içermez.
 
 ## Föyün zorunlu şartları
@@ -24,7 +24,8 @@ Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesid
 - Stok elle yazılmaz; `StokHareketi` toplamından hesaplanır. Stok eksiye düşmez.
 - Hiçbir kayıt silinmez: kartlar pasife alınır; satış, mal girişi ve tahsilat ters kayıtla iptal edilir (kim, ne zaman, neden).
 - Mal girişi iptalinde ortalama maliyet hareketlerden yeniden hesaplanır. Satılmış mal yüzünden stok eksiye düşecekse iptal edilmez.
-- Tahsilat borçtan fazla olamaz.
+- Tahsilat borçtan fazla olamaz. Hesabı kapanmamış müşteri pasife alınamaz.
+- Satış fiyatı sıfırdan büyük olmalı.
 - Bölünmeyen ürün (torba, adet, kova) küsuratlı alınmaz, satılmaz, sayılmaz.
 - Ana birim ürün oluşturulurken verilir, sonradan değişmez.
 - Hazır kategoriler ilk kurulumda gelir: Seramik, PVC Ürünleri, Boya, Kalekim, Derz Dolgu. Ölçü (60x60) kategori değildir, ürünün adına yazılır.

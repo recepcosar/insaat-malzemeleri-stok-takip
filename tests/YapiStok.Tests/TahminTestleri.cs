@@ -84,6 +84,7 @@ public class TahminTestleri
     [InlineData("2026-12-27")]
     [InlineData("2026-12-28")]
     [InlineData("2026-12-29")]
+    [InlineData("2026-12-30")]
     [InlineData("2027-01-04")]
     public void Ornek_veri_her_gun_uygun(string gun)
     {

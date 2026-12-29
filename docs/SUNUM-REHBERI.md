@@ -36,14 +36,14 @@ sipariş öneriyor."
 
 ## 2. Canlı demo (yaklaşık 10 dakika)
 
-Sunumdan önce: veritabanını sıfırla (programı kapat, çalıştığı yerdeki `Veri` klasörünü sil), patron hesabını oluştur,
-**Örnek veri yükle**'ye bas. Bunu sunum günü yap; örnek veri yüklediğin güne göre üretilir.
-Düğme bir kez kullanılır; yüklendikten sonra görünmez.
+Sunumdan önce: **Kullanıcılar → Yeni** ile bir satış elemanı hesabı aç (15. adım için).
+Örnek veri yüklüyse başka hazırlık gerekmez. Boş programda patron hesabını oluşturup ana ekrandaki **Örnek veri yükle**'ye bas;
+düğme bir kez kullanılır, yüklendikten sonra görünmez.
 
 | # | Yap | Söyle |
 |---|---|---|
 | 1 | Ana ekranı göster | "Veriler örnektir. Kritik stoğa düşen ürünler sağda." |
-| 2 | **Ürünler ve stok** → aramaya `supurgelik` yaz | "Türkçe karakter yazmadan da buluyor. Stok hem boy hem paket olarak gösteriliyor." |
+| 2 | **Ürünler ve stok** → aramaya `supurgelik` yaz | "Türkçe karakter yazmadan da buluyor, kelimelerin sırası da önemli değil. Stok hem boy hem paket olarak gösteriliyor." |
 | 3 | **Hızlı satış** → `yapistiricisi gri` yaz, Enter → birimi `palet` yap | "1 palet = 50 torba; stoktan 50 torba düşecek." |
 | 4 | `yer ser` yaz, Enter → birim `m²`, miktar `20` | "Kutu bölünmez: 20 m² için 14 kutu satılıyor. Burada override var." |
 | 5 | Seramiğin miktarına `0` yaz, `Esc` ile geri al. Yapıştırıcının birimini `torba` yapıp `1,5` yaz, sonra yine 1 palet yap | "Hatalı girişi hücreden çıkmadan yakalıyor. Torba yarım satılmaz; bu kural ürünün kendi sınıfında." |
@@ -55,7 +55,7 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 | 11 | **Ürünler ve stok** → Seramik Yapıştırıcısı Gri → **Stok kartı** | "Stok sayı olarak tutulmuyor, bu satırların toplamı. Yanlış giriş de buradan ters kayıtla iptal ediliyor." |
 | 12 | **Ürünler ve stok** → **Toplu zam** → Kalekim, %10. Sonra **Satışlar**'dan 7. adımdaki fişi aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
 | 13 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
-| 14 | **Sipariş önerisi** | Yapay zekâ bölümünü anlat (4. başlık). |
+| 14 | **Sipariş önerisi** → **Seramik Yapıştırıcısı Gri** satırına tıkla | Yapay zekâ bölümünü anlat (4. başlık). Bu üründe ML.NET ile basit ortalama arasındaki fark açık görülüyor. |
 | 15 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
 
 ## 3. Hangi OOP kavramı nerede?
@@ -86,7 +86,8 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 - **Ne yapıyor?** Ürünün son bir yıldaki günlük satışına bakıp önümüzdeki 30 günü tahmin ediyor. Öneri = beklenen satış + kritik stok − eldeki stok.
 - **Hangi algoritma?** ML.NET'in SSA yöntemi. Satış geçmişini eğilim, tekrar eden düzen ve gürültü olarak ayırıyor; ilk ikisini ileri taşıyor.
 - **Doğru mu, nereden biliyorsun?** Geri testle: son 30 günü modelden saklıyorum, tahmin ettirip gerçekle karşılaştırıyorum. Aynı şeyi basit ortalamaya da yaptırıyorum; hangisi az saptıysa o kullanılıyor.
-- **Sonuç ne?** 27 Aralık'ta üretilen örnek veride 12 ürünün 11'inde ML.NET daha iyiydi; seçilen yöntemin sapması üründen ürüne %0,1 ile %52,5 arasında değişti. Sunum günü rakamlar değişir, ekrandakini söyle.
+- **Sonuç ne?** 30 Aralık için hesaplandığında 12 örnek ürünün 9'unda ML.NET daha iyi. Seramik Yapıştırıcısı Gri'de ML.NET %11, basit ortalama %44 sapıyor. Yeni satış girersen rakamlar biraz oynar, ekrandakini söyle.
+- **Bazı ürünlerde sapma neden %50'yi geçiyor?** Satış kışa girerken düşüyor; model yalnızca bir yıl gördüğü için yıllık mevsimi öğrenemiyor. Geri test bu zayıflığı saklamıyor, o yüzden var. Basit ortalamanın daha iyi olduğu üründe program onu seçiyor.
 - **Sınırı ne?** Veri uydurma ve haftalık düzeni ben koydum; bu sonuç gerçek işletmede aynı başarıyı kanıtlamaz. Ayrıca stok bittiği günlerde satış 0 görünür, model talebi düşük sanabilir.
 
 ## 5. Hocanın sorabilecekleri
@@ -102,6 +103,12 @@ Düğme bir kez kullanılır; yüklendikten sonra görünmez.
 **Mal girişini yanlış yazarsan?** Stok kartından iptal edilir. Giriş silinmez, ters kaydı atılır; ortalama maliyet de kalan hareketlerden baştan hesaplanır ([Urun.cs](../src/YapiStok.Core/Varliklar/Urun.cs) → `MaliyetiYenidenHesapla`).
 
 **O maldan satmışsan?** Stok eksiye düşecekse program iptal etmez. Önce doğru giriş eklenir, sonra yanlış olan iptal edilir. Arada yapılan satışların kârı eski maliyetle kalır, çünkü satış satırı o günkü maliyeti kopyalamıştır.
+
+**Parasını tahsil ettiğin veresiye satışı iptal edersen?** Müşterinin bakiyesi eksiye döner, yani dükkândan alacaklıdır; sonraki veresiyesinden düşer. Tahsilat kaydı değişmez.
+
+**Borcu olan müşteriyi silersen?** Program izin vermez: "hesabı kapanmamış" der. Silinen müşteri listede görünmediği için alacak gözden kaçardı.
+
+**Yanlış bilgi girersen?** Doğrulama varlıkların kendisinde: fiyat 0 olamaz, telefona harf yazılamaz, iptal nedeni boş bırakılamaz ([Dogrula.cs](../src/YapiStok.Core/Yardimcilar/Dogrula.cs)). Form yalnızca mesajı gösterir.
 
 **Aynı kaydı iki kez iptal edersen?** Servis kontrol ediyor; ayrıca veritabanında tekil (unique) indeks var, kod hata yapsa bile ikinci iptal yazılamaz.
 
