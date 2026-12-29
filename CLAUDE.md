@@ -36,7 +36,8 @@ Dükkânın gerçek programı AYRI bir projedir; bu depo yalnızca okul projesid
 - Formlarda iş kuralı yazılmaz. Formlar servisleri çağırır, `IsKuraliHatasi` mesajını gösterir.
 - Maliyet ve kâr yalnızca Patron rolüne gider (servis katmanında boş bırakılır).
 - Kod ve açıklamalar Türkçe, tanımlayıcılarda Türkçe karakter yok. Sadelik önceliklidir: öğrenci her sınıfı anlatabilmeli.
-- Gerçek kişilere ait veri kullanılmaz; örnek veriler uydurmadır ve ekranda "örnek veri" olarak belirtilir.
+- Gerçek kişilere ait veri kullanılmaz; örnek veriler uydurmadır. Bu, README'de ve raporda yazılır; ekranda uyarı gösterilmez.
+- Örnek veri mantıklı olmalı: güncel fiyat, işe göre sepet, üç ayda bir zam, pazar ve resmî tatilde satış yok, bugünden sonrasına kayıt yok.
 
 ## Test senaryoları
 1. 20 ton Ø12 demir girişi → stok 20.000 kg, 20 ton, 1.875 boy

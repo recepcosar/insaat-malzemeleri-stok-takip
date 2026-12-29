@@ -6,8 +6,8 @@ Bu dosya sunuma hazırlanman için. Cümleleri ezberleme; ilgili dosyayı açıp
 
 Programdaki her şey bunlara dayanıyor. Bunları anladıysan hocanın sorularının çoğuna kendin cevap verirsin.
 
-**1. Stok yazılmaz, toplanır.** Veritabanında "stok = 178" diye bir sayı yok; yalnızca giriş ve çıkışlar var.
-PVC süpürgelik için 6.112 giriş − 5.934 çıkış = 178 (rakamlar veriyi yüklediğin güne göre değişir). Görmek için: **Ürünler ve stok** → ürünü seç → **Stok kartı**.
+**1. Stok yazılmaz, toplanır.** Veritabanında "stok = 289" diye bir sayı yok; yalnızca giriş ve çıkışlar var.
+PVC süpürgelik için 6.000 giriş − 5.711 çıkış = 289 (sen satış yaptıkça değişir). Görmek için: **Ürünler ve stok** → ürünü seç → **Stok kartı**.
 Müşterinin borcu da aynı mantık: **Müşteriler** → **Ekstre**.
 
 **2. Silinmez, tersi yazılır.** 80 torbalık girişi yanlış yazdıysan o satır durur, altına −80 torbalık "Giriş iptali" eklenir.
@@ -23,8 +23,8 @@ Toplam düzelir, kimin neden düzelttiği de belli olur. Muhasebede de böyle ya
 
 **4. Ya hepsi ya hiçbiri.** Veresiye satışta üç şey birden yazılır: fiş, stok çıkışı, borç. Biri olmazsa hiçbiri yazılmaz (transaction).
 
-**5. Maliyet ortalamadır.** 100 torbayı 100 ₺'den, 300 torbayı 120 ₺'den aldın: (100×100 + 300×120) ÷ 400 = **115 ₺**.
-Kâr hesabında satış fiyatından önce KDV çıkarılır, çünkü KDV işletmenin parası değildir: 165 ÷ 1,20 = 137,50 ₺; kâr 22,50 ₺.
+**5. Maliyet ortalamadır.** 100 torbayı 240 ₺'den, 300 torbayı 260 ₺'den aldın: (100×240 + 300×260) ÷ 400 = **255 ₺**.
+Kâr hesabında satış fiyatından önce KDV çıkarılır, çünkü KDV işletmenin parası değildir: 385 ÷ 1,20 = 320,83 ₺; kâr 65,83 ₺.
 
 ## 1. Projeyi 30 saniyede anlat
 
@@ -42,20 +42,20 @@ düğme bir kez kullanılır, yüklendikten sonra görünmez.
 
 | # | Yap | Söyle |
 |---|---|---|
-| 1 | Ana ekranı göster | "Veriler örnektir. Kritik stoğa düşen ürünler sağda." |
+| 1 | Ana ekranı göster | "Bugünkü satış, müşterilerden alacak ve stok değeri üstte. Kritik stoğa düşen ürünler sağda." |
 | 2 | **Ürünler ve stok** → aramaya `supurgelik` yaz | "Türkçe karakter yazmadan da buluyor, kelimelerin sırası da önemli değil. Stok hem boy hem paket olarak gösteriliyor." |
-| 3 | **Hızlı satış** → `yapistiricisi gri` yaz, Enter → birimi `palet` yap | "1 palet = 50 torba; stoktan 50 torba düşecek." |
+| 3 | **Hızlı satış** → `gri yapistirici` yaz, Enter → birimi `palet` yap | "1 palet = 50 torba; stoktan 50 torba düşecek." |
 | 4 | `yer ser` yaz, Enter → birim `m²`, miktar `20` | "Kutu bölünmez: 20 m² için 14 kutu satılıyor. Burada override var." |
 | 5 | Seramiğin miktarına `0` yaz, `Esc` ile geri al. Yapıştırıcının birimini `torba` yapıp `1,5` yaz, sonra yine 1 palet yap | "Hatalı girişi hücreden çıkmadan yakalıyor. Torba yarım satılmaz; bu kural ürünün kendi sınıfında." |
 | 6 | **Veresiye** seç, müşteri seçmeden tamamla | "Müşteri seçmelisin diyor; sepet kaybolmuyor." |
-| 7 | `Örnek İnşaat` seç, tamamla, fişi aç | "Rapor XtraReports ile. PDF'e çevrilebilir." |
+| 7 | `Kuzeytepe İnşaat` seç, tamamla, fişi aç (27.930 ₺) | "Rapor XtraReports ile. PDF'e çevrilebilir." |
 | 8 | **Müşteriler** → Ekstre | "Borç, sattığım tutar kadar arttı." |
 | 9 | **Satışlar** → satışı iptal et, neden yaz | "Silinmedi. Üstü çizildi, nedeni yazıldı." |
 | 10 | **Stok hareketleri** | "İptal, artı yönde ters kayıt olarak burada." |
 | 11 | **Ürünler ve stok** → Seramik Yapıştırıcısı Gri → **Stok kartı** | "Stok sayı olarak tutulmuyor, bu satırların toplamı. Yanlış giriş de buradan ters kayıtla iptal ediliyor." |
 | 12 | **Ürünler ve stok** → **Toplu zam** → Kalekim, %10. Sonra **Satışlar**'dan 7. adımdaki fişi aç | "Yeni fiyat arttı, eski fişin tutarı aynı." |
 | 13 | Sağ üstten **Tema: Koyu**, sonra **Mavi** | "Renkler formda değil DevExpress skin'inde. Tek satırla bütün program değişiyor." |
-| 14 | **Sipariş önerisi** → **Seramik Yapıştırıcısı Gri** satırına tıkla | Yapay zekâ bölümünü anlat (4. başlık). Bu üründe ML.NET ile basit ortalama arasındaki fark açık görülüyor. |
+| 14 | **Sipariş önerisi** → **PVC Lambri** satırına tıkla | Yapay zekâ bölümünü anlat (4. başlık). Altta iki yöntemin sapması yan yana yazıyor. |
 | 15 | Çıkış yap, satış elemanıyla gir (önceden oluştur) | "Maliyet ve kâr yok, menü de kısaldı." |
 
 ## 3. Hangi OOP kavramı nerede?
@@ -86,11 +86,13 @@ düğme bir kez kullanılır, yüklendikten sonra görünmez.
 - **Ne yapıyor?** Ürünün son bir yıldaki günlük satışına bakıp önümüzdeki 30 günü tahmin ediyor. Öneri = beklenen satış + kritik stok − eldeki stok.
 - **Hangi algoritma?** ML.NET'in SSA yöntemi. Satış geçmişini eğilim, tekrar eden düzen ve gürültü olarak ayırıyor; ilk ikisini ileri taşıyor.
 - **Doğru mu, nereden biliyorsun?** Geri testle: son 30 günü modelden saklıyorum, tahmin ettirip gerçekle karşılaştırıyorum. Aynı şeyi basit ortalamaya da yaptırıyorum; hangisi az saptıysa o kullanılıyor.
-- **Sonuç ne?** 30 Aralık için hesaplandığında 12 örnek ürünün 9'unda ML.NET daha iyi. Seramik Yapıştırıcısı Gri'de ML.NET %11, basit ortalama %44 sapıyor. Yeni satış girersen rakamlar biraz oynar, ekrandakini söyle.
-- **Bazı ürünlerde sapma neden %50'yi geçiyor?** Satış kışa girerken düşüyor; model yalnızca bir yıl gördüğü için yıllık mevsimi öğrenemiyor. Geri test bu zayıflığı saklamıyor, o yüzden var. Basit ortalamanın daha iyi olduğu üründe program onu seçiyor.
+- **Sonuç ne?** 30 Aralık için hesaplandığında 12 ürünün 7'sinde ML.NET daha iyi. PVC Lambri'de ML.NET %7, basit ortalama %14 sapıyor. Yeni satış girersen rakamlar biraz oynar, ekrandakini söyle.
+- **ML.NET neden her üründe kazanmıyor?** Günde birkaç müşterinin aldığı üründe satış çok dalgalı; ayrıca model yalnızca bir yıl gördüğü için yıllık mevsimi öğrenemiyor. İki yöntemi bu yüzden yarıştırıyorum: hangisi az saptıysa program onu seçiyor.
 - **Sınırı ne?** Veri uydurma ve haftalık düzeni ben koydum; bu sonuç gerçek işletmede aynı başarıyı kanıtlamaz. Ayrıca stok bittiği günlerde satış 0 görünür, model talebi düşük sanabilir.
 
 ## 5. Hocanın sorabilecekleri
+
+**Bu veriler gerçek mi?** Hayır, programı denemek için üretilmiş örnek kayıtlar; gerçek bir işletmeye ait değil. [OrnekVeriServisi.cs](../src/YapiStok.Business/Servisler/OrnekVeriServisi.cs) dükkânın bir yılını gün gün oynatıyor: sabah eksilen mal geliyor, seramik alan müşteri yanında yapıştırıcı ve derz dolgu da alıyor, fiyatlar üç ayda bir zamlanıyor, cuma günleri borçlar ödeniyor. Fiyatları 2026 sonundaki piyasaya yakın seçtim.
 
 **Neden soyut sınıf, neden interface değil?** `Urun`'da ortak kod ve alan var (ad, fiyat, maliyet hesabı); bunu soyut sınıf taşır. `ITahminMotoru`'nda ortak kod yok, yalnızca "şunu yapabilmelisin" sözleşmesi var.
 

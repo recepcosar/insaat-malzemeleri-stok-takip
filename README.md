@@ -5,7 +5,7 @@ Nesne Tabanlı Programlama dersi dönem projesi (Windows Forms + DevExpress).
 
 ![Ana ekran](docs/ekranlar/ana-ekran.png)
 
-> Ekranlardaki ürün, müşteri ve satışların tamamı program tarafından üretilen **uydurma örnek veridir**.
+> Ekran görüntülerindeki ürün, müşteri ve satışlar **örnek veridir**; gerçek bir işletmeye ait değildir.
 
 ## Neler yapar?
 
@@ -40,7 +40,7 @@ Gerekenler: Windows 10/11 ve Visual Studio 2026 (**.NET masaüstü geliştirme**
 2. DevExpress deneme ya da lisans anahtarını (`DevExpress_License.txt`) `%AppData%\DevExpress` klasörüne koy. Anahtar bu depoda yoktur.
 3. `YapiStok.slnx` dosyasını Visual Studio ile aç. Paketler NuGet.org'dan kendiliğinden iner; ilk seferde birkaç dakika sürer.
 4. **F5**'e bas. Başlangıç projesi `YapiStok.UI` olarak ayarlıdır.
-5. İlk açılışta patron hesabını oluştur ve giriş yap. Ana ekrandaki **Örnek veri yükle** düğmesi uydurma bir yıllık veri ekler.
+5. İlk açılışta patron hesabını oluştur ve giriş yap. Ana ekrandaki **Örnek veri yükle** düğmesi, programı denemek için bir yıllık örnek kayıt ekler.
 
 Testler: `dotnet test tests/YapiStok.Tests`
 
