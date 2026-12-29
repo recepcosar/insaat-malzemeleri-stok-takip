@@ -61,6 +61,10 @@ public class UrunTestleri
     {
         Assert.Throws<DogrulamaHatasi>(() => new PaketliUrun("  ", 1, 1, 0, "torba", "palet", 40));
         Assert.Throws<DogrulamaHatasi>(() => new PaketliUrun("Çimento", 1, -5, 0, "torba", "palet", 40));
+        Assert.Throws<DogrulamaHatasi>(() => new PaketliUrun("Çimento", 1, 0, 0, "torba", "palet", 40)); // fiyat unutulmuş
+        Assert.Throws<DogrulamaHatasi>(() => new Musteri("Ali", "abc"));
+        Assert.Equal("0500 000 00 01", new Musteri("Ali", " 0500 000 00 01 ").Telefon);
+        Assert.Null(new Musteri("Ali", "").Telefon); // telefon zorunlu değil
         Assert.Throws<DogrulamaHatasi>(() => new PaketliUrun("Çimento", 1, 5, 0, "torba", "torba", 40));
         Assert.Throws<DogrulamaHatasi>(() => new DemirUrun("Ø12", 1, 1, 0, 12).AnaBirimeCevir(1, "torba"));
         Assert.Throws<DogrulamaHatasi>(() => new Kullanici("ali", "Ali", Rol.Depocu, "123"));

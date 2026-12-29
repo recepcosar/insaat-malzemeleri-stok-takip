@@ -7,6 +7,7 @@ namespace YapiStok.Core.Varliklar;
 public class Musteri : TemelVarlik
 {
     private string _ad = "";
+    private string? _telefon;
     private decimal _riskLimiti;
 
     private Musteri() { }
@@ -25,7 +26,11 @@ public class Musteri : TemelVarlik
         set => _ad = Dogrula.BosOlmasin(value, "Müşteri adı");
     }
 
-    public string? Telefon { get; set; }
+    public string? Telefon
+    {
+        get => _telefon;
+        set => _telefon = Dogrula.Telefon(value);
+    }
 
     /// <summary>Veresiye herkese verilmez; önce karttan izin açılmalıdır.</summary>
     public bool VeresiyeIzni { get; set; }

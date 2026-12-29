@@ -42,7 +42,7 @@ public abstract class Urun : TemelVarlik
     public decimal SatisFiyati
     {
         get => _satisFiyati;
-        set => _satisFiyati = Dogrula.NegatifOlmasin(value, "Satış fiyatı");
+        set => _satisFiyati = Dogrula.Pozitif(value, "Satış fiyatı");
     }
 
     /// <summary>KDV oranı, yüzde olarak (20 = %20).</summary>

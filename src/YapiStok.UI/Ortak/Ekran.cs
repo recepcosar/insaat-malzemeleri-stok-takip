@@ -72,9 +72,9 @@ public static class Ekran
     public static bool Onayla(string soru)
         => XtraMessageBox.Show(soru, "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
-    /// <summary>Tek satırlık metin sorar. Vazgeçilirse null döner.</summary>
+    /// <summary>Tek satırlık metin sorar. Vazgeçilirse null döner; boş bırakılırsa "" döner ve uyarıyı iş kuralı verir.</summary>
     public static string? MetinSor(string baslik, string soru, string ilkDeger = "")
-        => XtraInputBox.Show(soru, baslik, ilkDeger) is { Length: > 0 } metin ? metin : null;
+        => XtraInputBox.Show(soru, baslik, ilkDeger);
 
     public static SimpleButton Dugme(string metin, string simge, Action tikla)
     {

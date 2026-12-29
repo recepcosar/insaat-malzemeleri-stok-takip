@@ -16,4 +16,14 @@ public static class Dogrula
 
     public static decimal Aralikta(decimal deger, decimal enAz, decimal enCok, string alan)
         => deger >= enAz && deger <= enCok ? deger : throw new DogrulamaHatasi($"{alan} {enAz:N0} ile {enCok:N0} arasında olmalı.");
+
+    /// <summary>Boş bırakılabilir. Yazılırsa 7-13 rakam olmalı; boşluk, parantez, + ve - serbesttir.</summary>
+    public static string? Telefon(string? deger)
+    {
+        if (string.IsNullOrWhiteSpace(deger)) return null;
+        string metin = deger.Trim();
+        bool uygun = metin.Count(char.IsAsciiDigit) is >= 7 and <= 13
+                     && metin.All(c => char.IsAsciiDigit(c) || " ()+-".Contains(c));
+        return uygun ? metin : throw new DogrulamaHatasi("Telefon numarası hatalı. Örnek: 0500 000 00 01");
+    }
 }

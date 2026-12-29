@@ -186,6 +186,21 @@ public class SenaryoTestleri
         Assert.Equal(999.50m, o.Borc(limitli));
     }
 
+    [Fact(DisplayName = "Hesabı kapanmamış müşteri silinemez, borcu bitince silinir")]
+    public void Borclu_musteri_silinemez()
+    {
+        using var o = new TestOrtami();
+        int cimento = o.Cimento(100), musteri = o.VeresiyeMusteri(5_000);
+        o.Satislar.SatisYap(OdemeTuru.Veresiye, musteri, [new SepetSatiri(cimento, 1, "torba")]);
+        Assert.Throws<IsKuraliHatasi>(() => o.Musteriler.AktifligiDegistir(musteri));
+
+        o.Musteriler.TahsilatAl(musteri, o.Borc(musteri), null);
+        o.Musteriler.AktifligiDegistir(musteri);
+        Assert.Empty(o.Musteriler.Listele());
+        o.Musteriler.AktifligiDegistir(musteri); // geri getirilebilir
+        Assert.Single(o.Musteriler.Listele());
+    }
+
     [Fact(DisplayName = "Aynı anda gelen satışlar stoğu eksiye düşüremez")]
     public async Task Es_zamanli_satis()
     {

@@ -62,10 +62,18 @@ public class MusteriServisi(IIsBirimiFabrikasi fabrika, Oturum oturum) : TemelSe
             Oturum.YetkiIste(k => k.Yonetebilir, "veresiye izni ve risk limiti belirleme");
     }
 
+    /// <summary>Müşteriyi listeden kaldırır ya da geri getirir. Hesabı kapanmamış müşteri kaldırılamaz, yoksa alacak gözden kaçar.</summary>
     public void AktifligiDegistir(int id)
     {
         Oturum.YetkiIste(k => k.Yonetebilir, "müşteri silme");
-        Guncelle(id, m => { if (m.Aktif) m.PasifeAl(); else m.AktifeAl(); });
+        using var isBirimi = Fabrika.Yaz();
+        var musteri = isBirimi.Repository<Musteri>().Getir(id);
+        decimal bakiye = Bakiye(isBirimi, id);
+        if (musteri.Aktif && bakiye != 0)
+            throw new IsKuraliHatasi($"{musteri.Ad} silinemez, hesabı kapanmamış. Bakiye: {bakiye:N2} ₺.");
+
+        if (musteri.Aktif) musteri.PasifeAl(); else musteri.AktifeAl();
+        isBirimi.Kaydet();
     }
 
     public void TahsilatAl(int musteriId, decimal tutar, string? aciklama)
